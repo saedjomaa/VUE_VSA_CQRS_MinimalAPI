@@ -104,7 +104,11 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   validation, another user's project = 404).
 
 ## Part F — Frontend foundations
-- [ ] **30.** Create the Vue app in `DailyTaskManager.Web/ClientApp`; tour the generated files. *Concept: SFC, Vite.*
+- [x] **30.** Create the Vue app in `DailyTaskManager.Web/ClientApp`; tour the generated files. *Concept: SFC, Vite.*
+  Created with `create-vue@3.24.0 --ts --router --pinia --eslint --prettier` (oxlint comes with ESLint);
+  package name `daily-task-manager-client`. Installed: Vue 3.5.47, Vue Router 5.6.1, Pinia 4.1.0, Vite 8.4.2,
+  TypeScript 6.0.3. The example pages (HelloWorld, TheWelcome, counter store, About) stay until our own pages
+  replace them. Known until phase 31: the web project still treats `ClientApp/*.json` as Content (copied to `bin`).
 - [ ] **31.** Wire Vue into the API: SpaProxy, `.csproj` settings, Vite `/api` proxy, publish → `wwwroot`, `MapFallbackToFile`; light/dark theme with CSS variables.
 - [ ] **32.** `useApi` composable + typed API client.
 - [ ] **33.** Pinia `auth` store.
