@@ -15,8 +15,16 @@
 
 - **Development:** `dotnet run` starts the API on `http://localhost:5200` and SpaProxy launches the Vite dev server
   on `http://localhost:5173`. Vite proxies every `/api` request back to the API.
-- **Production:** `dotnet publish` runs `npm run build`; the output goes to `wwwroot`. The API serves static files
-  and falls back to `index.html` for any non-`/api` route, so the Vue router handles it.
+  SpaProxy is switched on by `ASPNETCORE_HOSTINGSTARTUPASSEMBLIES` in `launchSettings.json` (so never in tests or
+  production): the API's `/` shows a "launching" page, then redirects to Vite. Scalar stays at `:5200/scalar`.
+- **Production:** `dotnet publish` runs `npm ci` + `npm run build` (`ClientApp/dist`) and publishes `dist` as
+  `wwwroot/`; the source `wwwroot` stays empty. The API serves static files and falls back to `index.html` for
+  any other route, so the Vue router handles it. Unknown `/api/...` routes have their own fallback: a 404
+  ProblemDetails, never `index.html`.
+- **csproj:** `ClientApp/**` is not Content (never copied to `bin` or publish as-is); `node_modules` and `dist` are
+  hidden. The first Debug build after cloning runs `npm install` if `node_modules` is missing.
+- **Theme:** every color is a CSS variable in `ClientApp/src/assets/base.css`. The OS setting picks light/dark;
+  `<html data-theme="light|dark">` forces one. Components use `var(--color-...)`, never fixed colors.
 
 ## Folder layout
 

@@ -109,7 +109,10 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   package name `daily-task-manager-client`. Installed: Vue 3.5.47, Vue Router 5.6.1, Pinia 4.1.0, Vite 8.4.2,
   TypeScript 6.0.3. The example pages (HelloWorld, TheWelcome, counter store, About) stay until our own pages
   replace them. Known until phase 31: the web project still treats `ClientApp/*.json` as Content (copied to `bin`).
-- [ ] **31.** Wire Vue into the API: SpaProxy, `.csproj` settings, Vite `/api` proxy, publish → `wwwroot`, `MapFallbackToFile`; light/dark theme with CSS variables.
+- [x] **31.** Wire Vue into the API: SpaProxy, `.csproj` settings, Vite `/api` proxy, publish → `wwwroot`, `MapFallbackToFile`; light/dark theme with CSS variables.
+  `Microsoft.AspNetCore.SpaProxy` 11.0.1. The "Hello World!" `/` endpoint was removed (the Vue app owns `/`) and
+  `launchUrl: scalar` too (the browser now opens the Vue app). Verified: `dotnet run` starts Vite, `/api` through
+  Vite works, `dotnet publish` + Production serves `/`, `/about`, `/projects/42` as Vue and `/api/nope` as 404.
 - [ ] **32.** `useApi` composable + typed API client.
 - [ ] **33.** Pinia `auth` store.
 - [ ] **34.** Vue Router: routes, lazy loading, auth guards.

@@ -4,6 +4,15 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- The Vue app (Vite) inside this project. -->
+    <SpaRoot>ClientApp\</SpaRoot>
+    <!-- SpaProxy (Development only): "dotnet run" / F5 starts Vite with this command if it isn't running yet,
+         and sends the browser from the API's address to Vite's. -->
+    <SpaProxyServerUrl>http://localhost:5173</SpaProxyServerUrl>
+    <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
+    <!-- node_modules holds thousands of files: never treat them as part of the C# project. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,9 +27,44 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="11.0.1" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="11.0.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.4.3" />
     <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageReference Include="Serilog.Expressions" Version="5.1.1" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- ClientApp files are Vite's, not .NET's: don't compile them, don't copy them to bin or publish.
+         They stay visible in Visual Studio's Solution Explorer (as "None" items). -->
+    <Content Remove="$(SpaRoot)**" />
+    <None Remove="$(SpaRoot)**" />
+    <None Include="$(SpaRoot)**" Exclude="$(SpaRoot)node_modules\**;$(SpaRoot)dist\**" />
+  </ItemGroup>
+
+  <!-- First Debug build after cloning: node_modules is missing, so install the npm packages once. -->
+  <Target Name="EnsureClientAppPackages" BeforeTargets="Build"
+          Condition=" '$(Configuration)' == 'Debug' And !Exists('$(SpaRoot)node_modules') ">
+    <Exec Command="node --version" ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="NodeExitCode" />
+    </Exec>
+    <Error Condition="'$(NodeExitCode)' != '0'"
+           Text="Node.js is required to build and run this project. Install it from https://nodejs.org/." />
+    <Message Importance="high" Text="Installing the Vue app's npm packages. This can take a minute..." />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" />
+  </Target>
+
+  <!-- dotnet publish: build the Vue app (ClientApp/dist) and publish it as wwwroot/, where the API serves it. -->
+  <Target Name="PublishClientApp" AfterTargets="ComputeFilesToPublish">
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm ci" />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build" />
+    <ItemGroup>
+      <ClientAppDistFiles Include="$(SpaRoot)dist\**" />
+      <ResolvedFileToPublish Include="@(ClientAppDistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>wwwroot\%(RecursiveDir)%(FileName)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 
 </Project>

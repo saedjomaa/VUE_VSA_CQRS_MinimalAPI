@@ -1,55 +1,97 @@
-/* color palette from <https://github.com/vuejs/theme> */
+/*
+ * Theme: every color the app uses is a CSS variable ("design token"). Components only use the variables
+ * (color: var(--color-text)), never fixed colors, so switching the theme = changing the variables in ONE place.
+ *
+ * Which theme is used:
+ *   - by default, the operating system's setting (prefers-color-scheme);
+ *   - <html data-theme="light"> or <html data-theme="dark"> forces one (the theme switch, in a later phase).
+ */
+
+/* ---------- Light theme (default) ---------- */
 :root {
-  --vt-c-white: #ffffff;
-  --vt-c-white-soft: #f8f8f8;
-  --vt-c-white-mute: #f2f2f2;
+  color-scheme: light; /* native parts (scrollbars, inputs) follow the theme too */
 
-  --vt-c-black: #181818;
-  --vt-c-black-soft: #222222;
-  --vt-c-black-mute: #282828;
+  --color-background: #f8fafc;
+  --color-background-soft: #ffffff; /* cards, panels */
+  --color-background-mute: #f1f5f9; /* hover, table stripes */
 
-  --vt-c-indigo: #2c3e50;
+  --color-border: #e2e8f0;
+  --color-border-hover: #cbd5e1;
 
-  --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
-  --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
-  --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
-  --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
+  --color-heading: #0f172a;
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
 
-  --vt-c-text-light-1: var(--vt-c-indigo);
-  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
-  --vt-c-text-dark-1: var(--vt-c-white);
-  --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
-}
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-on-primary: #ffffff; /* text on a primary background */
 
-/* semantic color variables for this project */
-:root {
-  --color-background: var(--vt-c-white);
-  --color-background-soft: var(--vt-c-white-soft);
-  --color-background-mute: var(--vt-c-white-mute);
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
 
-  --color-border: var(--vt-c-divider-light-2);
-  --color-border-hover: var(--vt-c-divider-light-1);
-
-  --color-heading: var(--vt-c-text-light-1);
-  --color-text: var(--vt-c-text-light-1);
-
+  /* Not colors, but shared too. */
+  --radius: 8px;
+  --shadow: 0 1px 3px rgb(15 23 42 / 0.1);
   --section-gap: 160px;
 }
 
+/* ---------- Dark theme ---------- */
+/* The same values twice: once for "the system is dark" (unless light is forced),
+   once for "dark is forced". */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: var(--vt-c-black);
-    --color-background-soft: var(--vt-c-black-soft);
-    --color-background-mute: var(--vt-c-black-mute);
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
 
-    --color-border: var(--vt-c-divider-dark-2);
-    --color-border-hover: var(--vt-c-divider-dark-1);
+    --color-background: #0f172a;
+    --color-background-soft: #1e293b;
+    --color-background-mute: #273449;
 
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
+    --color-border: #334155;
+    --color-border-hover: #475569;
+
+    --color-heading: #f8fafc;
+    --color-text: #e2e8f0;
+    --color-text-muted: #94a3b8;
+
+    --color-primary: #60a5fa;
+    --color-primary-hover: #93c5fd;
+    --color-on-primary: #0f172a;
+
+    --color-success: #4ade80;
+    --color-warning: #fbbf24;
+    --color-danger: #f87171;
+
+    --shadow: 0 1px 3px rgb(0 0 0 / 0.4);
   }
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-background: #0f172a;
+  --color-background-soft: #1e293b;
+  --color-background-mute: #273449;
+
+  --color-border: #334155;
+  --color-border-hover: #475569;
+
+  --color-heading: #f8fafc;
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-on-primary: #0f172a;
+
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+/* ---------- Base styles ---------- */
 *,
 *::before,
 *::after {
@@ -59,25 +101,20 @@
 }
 
 body {
-  min-height: 100vh;
+  min-block-size: 100vh; /* logical property: "height" that also fits vertical writing modes */
   color: var(--color-text);
   background: var(--color-background);
   transition:
-    color 0.5s,
-    background-color 0.5s;
+    color 0.3s,
+    background-color 0.3s;
   line-height: 1.6;
   font-family:
-    Inter,
+    system-ui,
     -apple-system,
-    BlinkMacSystemFont,
     'Segoe UI',
+    Tahoma, /* good Arabic glyphs on Windows */
     Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    'Fira Sans',
-    'Droid Sans',
-    'Helvetica Neue',
+    'Noto Sans Arabic',
     sans-serif;
   font-size: 15px;
   text-rendering: optimizeLegibility;

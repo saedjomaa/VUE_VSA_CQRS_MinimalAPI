@@ -104,6 +104,10 @@ app.UseExceptionHandler();
 // get a ProblemDetails body too, so the Vue app always receives the same error shape.
 app.UseStatusCodePages();
 
+// Serves the built Vue app from wwwroot (index.html, JS, CSS). Only after "dotnet publish": in Development,
+// wwwroot is empty and Vite serves the Vue app itself (SpaProxy sends the browser there).
+app.UseStaticFiles();
+
 // Applies the rate-limiting policies of the endpoints that ask for one (.RequireRateLimiting).
 app.UseRateLimiter();
 
@@ -128,11 +132,17 @@ if (app.Environment.IsDevelopment())
         .AddPreferredSecuritySchemes(BearerSecuritySchemeTransformer.SchemeName));
 }
 
-app.MapGet("/", () => "Hello World!");
 // Outside /api on purpose: it is for infrastructure, not for the Vue app.
 app.MapHealthChecks("/health");
 
 // Maps every slice's endpoint under /api.
 app.MapEndpoints();
+
+// The Vue app is a SPA: the browser may ask for /projects/42 directly (a refresh, a bookmark), and that URL is
+// a Vue Router page, not a file. Every such address gets index.html, and Vue Router shows the right page.
+// Fallbacks run only when no other endpoint matches. An unknown /api/... address must stay a real 404
+// (ProblemDetails), not index.html, so it gets its own, more specific fallback first.
+app.MapFallback("api/{**path}", () => TypedResults.NotFound());
+app.MapFallbackToFile("index.html");
 
 app.Run();
