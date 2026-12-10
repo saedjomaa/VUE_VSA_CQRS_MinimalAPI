@@ -242,13 +242,14 @@ Style (same as the Carter template):
   `GET /api/admin/users` lists accounts only (name, email, created, locked until, roles), never their data.
   `POST /api/admin/users/{id}/unlock` (16c) ends a lockout through `UserManager` (`SetLockoutEndDateAsync(null)` +
   `ResetAccessFailedCountAsync`) → 204, also when the user wasn't locked; unknown id → 404.
-- The SSE stream receives the token through the query string, because the browser's `EventSource` cannot send headers.
+- The SSE stream uses the normal `Authorization: Bearer` header: the Vue client reads it with `fetch` (not
+  `EventSource`, which cannot send headers), so the token never appears in a URL.
 
 ## Frontend (ClientApp)
 
 ```
 ClientApp/src/
-├── api/           typed API client
+├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
 ├── composables/   useApi, usePagination, useDebounce, useEventSource, useLocale
 ├── stores/        Pinia: auth, projects, ui
 ├── router/        routes, lazy loading, guards
@@ -260,6 +261,22 @@ ClientApp/src/
 ```
 
 The frontend mirrors the backend: it is organized **by feature** too.
+
+### Calling the API
+```
+page/component ──► useApi(projectsApi.get) ──► projectsApi.get(id) ──► http (axios instance) ──► /api/projects/{id}
+   data / error / isLoading ◄── ApiError (any failure) ◄── response interceptor ◄──┘
+```
+- `api/http.ts`: the one axios instance, `baseURL: '/api'`. A request interceptor adds `Authorization: Bearer`
+  from `setAccessTokenProvider()` (the auth store sets it); a response interceptor turns every failure into an
+  `ApiError`.
+- `api/apiError.ts`: `ApiError` with `status`, `code` (e.g. `Projects.NotFound`), `title`, `detail`, `errors`
+  (field → messages), `correlationId`; `isValidation` and `fieldError(field)`. No network → `status 0`,
+  `Network.Error`. Errors without a body code (e.g. the 401 from the JWT middleware) get `Http.<status>`.
+- `api/<feature>.ts`: hand-written types matching the C# records (camelCase; Guid and dates as `string`) and one
+  object of calls, e.g. `projectsApi.list(query)`. A 204 returns `Promise<void>`.
+- `composables/useApi.ts`: reactive `data`, `error`, `isLoading` + `execute(...)` (never throws) and `reset()`.
+  Only the latest call writes its result, so a slow, older answer never overwrites a newer one.
 
 ## API conventions
 - All routes start with `/api`, grouped per feature (`/api/projects`, `/api/tasks`, ...).

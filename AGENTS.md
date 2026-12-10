@@ -25,6 +25,10 @@ and [PLAN.md](PLAN.md).
   frontend project outside it (workplace rule). The Vue app calls relative `/api/...` URLs only (Vite's proxy in
   development, the same server after publish): no hard-coded API host, no CORS. Never map an endpoint at `/`
   (it belongs to the Vue app); every other unknown address falls back to `index.html`.
+- **API calls (Vue):** only through the axios instance in `src/api/http.ts`, via a typed module
+  `src/api/<feature>.ts` (hand-written interfaces matching the C# records). Components never call axios or
+  `fetch` directly (exception: the SSE stream, phase 47) and check `ApiError.code`, never error texts.
+  Use `useApi()` for loading/error state.
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
   fixed color in a component.
 - **Vertical slices:** one use case = one folder `Features/<Area>/<Slice>/` with one file per part, same as the

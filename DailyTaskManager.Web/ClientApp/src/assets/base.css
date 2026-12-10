@@ -108,11 +108,12 @@ body {
     color 0.3s,
     background-color 0.3s;
   line-height: 1.6;
+  /* Tahoma and Noto Sans Arabic: good Arabic letters on Windows and other systems. */
   font-family:
     system-ui,
     -apple-system,
     'Segoe UI',
-    Tahoma, /* good Arabic glyphs on Windows */
+    Tahoma,
     Roboto,
     'Noto Sans Arabic',
     sans-serif;

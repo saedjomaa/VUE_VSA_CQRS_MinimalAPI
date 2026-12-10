@@ -113,7 +113,10 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   `Microsoft.AspNetCore.SpaProxy` 11.0.1. The "Hello World!" `/` endpoint was removed (the Vue app owns `/`) and
   `launchUrl: scalar` too (the browser now opens the Vue app). Verified: `dotnet run` starts Vite, `/api` through
   Vite works, `dotnet publish` + Production serves `/`, `/about`, `/projects/42` as Vue and `/api/nope` as 404.
-- [ ] **32.** `useApi` composable + typed API client.
+- [x] **32.** `useApi` composable + typed API client.
+  User's choices: **axios** (1.22.0) and **hand-written types**. Modules so far: `server`, `auth`, `projects`;
+  the others (tasks, tags, comments, attachments, dashboard) are added in the phase that first uses them.
+  `components/ApiCheck.vue` on the home page is a TEMPORARY demo (a call that works + a 401), removed later.
 - [ ] **33.** Pinia `auth` store.
 - [ ] **34.** Vue Router: routes, lazy loading, auth guards.
 - [ ] **35.** Login + Register pages (`defineModel`, `v-focus`).
