@@ -29,6 +29,9 @@ and [PLAN.md](PLAN.md).
   `src/api/<feature>.ts` (hand-written interfaces matching the C# records). Components never call axios or
   `fetch` directly (exception: the SSE stream, phase 47) and check `ApiError.code`, never error texts.
   Use `useApi()` for loading/error state.
+- **Sessions:** the access token lives only in the Pinia `auth` store (memory); never put a token in
+  localStorage, sessionStorage or a URL. The refresh token is only the HttpOnly cookie, written by endpoints through
+  `RefreshTokenCookie`; never return it in a JSON body. Components read store state with `storeToRefs()`.
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
   fixed color in a component.
 - **Vertical slices:** one use case = one folder `Features/<Area>/<Slice>/` with one file per part, same as the

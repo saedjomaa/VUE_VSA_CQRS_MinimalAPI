@@ -117,7 +117,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   User's choices: **axios** (1.22.0) and **hand-written types**. Modules so far: `server`, `auth`, `projects`;
   the others (tasks, tags, comments, attachments, dashboard) are added in the phase that first uses them.
   `components/ApiCheck.vue` on the home page is a TEMPORARY demo (a call that works + a 401), removed later.
-- [ ] **33.** Pinia `auth` store.
+- [x] **33.** Pinia `auth` store.
+  **Plan change chosen by the user:** "access token in memory + refresh token in an HttpOnly cookie" (instead of
+  keeping the JWT in localStorage). Backend: `RefreshToken` entity + migration `AddRefreshTokens`,
+  `AuthSessionService`, `RefreshTokenCookie`, Login now also sets the cookie, new slices `RefreshSession`
+  (`POST /api/auth/refresh`, rotation + reuse detection) and `Logout` (`POST /api/auth/logout`); access token
+  60 → 15 minutes; 6 new tests (`SessionTests`, 30 in total). Frontend: setup store `stores/auth.ts`,
+  `restoreSession()` in `main.ts`, 401 → refresh → retry in `api/http.ts`. Optional concept **storeToRefs**
+  applied in `ApiCheck.vue`.
 - [ ] **34.** Vue Router: routes, lazy loading, auth guards.
 - [ ] **35.** Login + Register pages (`defineModel`, `v-focus`).
 - [ ] **36.** vue-i18n Arabic/English + RTL switching.

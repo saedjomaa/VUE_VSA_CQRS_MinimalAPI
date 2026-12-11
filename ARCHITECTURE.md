@@ -223,6 +223,20 @@ Style (same as the Carter template):
 - `TokenService` (`Common/Auth`) signs a JWT with HMAC-SHA256: claims `sub` (user id), `email`, `name`, `jti`;
   issuer/audience/lifetime from the `Jwt` settings (`JwtOptions`, validated at startup). The signing key is a
   secret: only Development has one in `appsettings.Development.json`; elsewhere set `Jwt__SigningKey`.
+- **Sessions (phase 33): access token in memory + refresh token in an HttpOnly cookie.**
+  - Access token (JWT) lives **15 minutes** (`Jwt:ExpirationMinutes`); the Vue app keeps it only in the Pinia
+    `auth` store (memory, never localStorage).
+  - Refresh token: 32 random bytes, valid **7 days** (`Jwt:RefreshTokenDays`). Sent ONLY as cookie `dtm_refresh`:
+    `HttpOnly; Secure; SameSite=Strict; Path=/api/auth` (`Common/Auth/RefreshTokenCookie`). The database keeps only
+    its SHA-256 hash (`RefreshTokens` table, `Domain/RefreshToken`).
+  - `AuthSessionService.IssueAsync` (used by Login and RefreshSession) creates both tokens and deletes the user's
+    expired refresh tokens. Handlers return `SignedInSession`; the **endpoint** writes the cookie.
+  - `POST /api/auth/refresh` (`RefreshSession`): **rotation**, the old token is revoked (`ReplacedByTokenId`) and a
+    new one is set. A revoked token used again more than 30 s later = theft → every session of that user is
+    revoked. Any failure → 401 `Auth.SessionExpired` + the cookie is deleted.
+  - `POST /api/auth/logout` (`Logout`): revokes this browser's refresh token, deletes the cookie → 204, always.
+  - The Vue app: `restoreSession()` at startup (survives a reload); on a 401 the axios interceptor refreshes ONCE
+    (one shared refresh for parallel requests) and repeats the request.
 - **Rate limiting** (`Common/RateLimiting`, built into ASP.NET Core): policy `auth` = 10 requests per minute per
   IP address on login and register; more → 429 ProblemDetails `RateLimit.Exceeded` with a `Retry-After` header.
   Lockout protects one account; rate limiting protects against one address trying many accounts.
@@ -233,7 +247,7 @@ Style (same as the Carter template):
 - **Roles (16a):** `AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>` +
   `.AddRoles<IdentityRole<Guid>>()`. One role, `Roles.Admin` (`Common/Auth/Roles.cs`). At login the user's roles are
   read once (`GetRolesAsync`) and written into the JWT as `role` claims (one per role); later requests trust the
-  signed token, so a role change takes effect at the next login. Login and `/api/auth/me` also return `roles` for the UI.
+  signed token, so a role change takes effect at the next refresh (at most 15 minutes). Login and `/api/auth/me` also return `roles` for the UI.
 - **Admin endpoints (16b):** named policy `Policies.AdminOnly` (`RequireAuthenticatedUser` + `RequireRole(Roles.Admin)`),
   registered in `AddJwtAuthentication()`. Each admin slice (`Features/Admin/`, routes `admin/...`) adds
   `.RequireAuthorization(Policies.AdminOnly)` on top of the group's "logged in". The bearer handler's
@@ -251,7 +265,7 @@ Style (same as the Carter template):
 ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
 ├── composables/   useApi, usePagination, useDebounce, useEventSource, useLocale
-├── stores/        Pinia: auth, projects, ui
+├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        routes, lazy loading, guards
 ├── components/    base components (BaseCard, BaseInput, BaseModal, DataTable, ...)
 ├── features/      pages and components grouped by feature (projects, tasks, dashboard, auth)

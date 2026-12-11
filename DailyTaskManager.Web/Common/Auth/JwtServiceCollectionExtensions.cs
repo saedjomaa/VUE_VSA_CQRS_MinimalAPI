@@ -24,6 +24,9 @@ public static class JwtServiceCollectionExtensions
         // Singleton: it only reads settings and the clock, it keeps no per-request state.
         services.AddSingleton<TokenService>();
 
+        // Scoped: it uses the request's AppDbContext. Creates access + refresh tokens (login and refresh).
+        services.AddScoped<AuthSessionService>();
+
         // Authentication = "WHO are you?". The JWT bearer handler reads "Authorization: Bearer {token}",
         // checks the token and turns its claims into HttpContext.User.
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();

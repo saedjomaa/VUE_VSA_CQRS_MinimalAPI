@@ -64,6 +64,20 @@ export const authApi = {
     return response.data
   },
 
+  /**
+   * POST /api/auth/refresh → a new access token. No body: the browser sends the HttpOnly refresh cookie by itself
+   * (JavaScript can't read it). Error: 401 Auth.SessionExpired (no cookie, expired, revoked).
+   */
+  async refresh(): Promise<LoginResult> {
+    const response = await http.post<LoginResult>('/auth/refresh')
+    return response.data
+  },
+
+  /** POST /api/auth/logout → 204. Revokes the refresh cookie on the server and deletes it in the browser. */
+  async logout(): Promise<void> {
+    await http.post('/auth/logout')
+  },
+
   /** GET /api/auth/me → the logged-in user. Error: 401 without a valid token. */
   async me(): Promise<CurrentUser> {
     const response = await http.get<CurrentUser>('/auth/me')

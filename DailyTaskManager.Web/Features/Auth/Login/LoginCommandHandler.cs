@@ -2,14 +2,18 @@ using DailyTaskManager.Web.Common.Auth;
 using DailyTaskManager.Web.Common.Cqrs;
 using DailyTaskManager.Web.Common.Results;
 using DailyTaskManager.Web.Domain;
+using DailyTaskManager.Web.Infrastructure.Data;
 using Microsoft.AspNetCore.Identity;
 
 namespace DailyTaskManager.Web.Features.Auth.Login;
 
-public sealed class LoginCommandHandler(UserManager<ApplicationUser> userManager, TokenService tokenService)
-    : ICommandHandler<LoginCommand, LoginResponse>
+public sealed class LoginCommandHandler(
+    UserManager<ApplicationUser> userManager,
+    AuthSessionService sessionService,
+    AppDbContext db)
+    : ICommandHandler<LoginCommand, SignedInSession>
 {
-    public async Task<Result<LoginResponse>> Handle(LoginCommand command, CancellationToken cancellationToken)
+    public async Task<Result<SignedInSession>> Handle(LoginCommand command, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(command.Email.Trim());
         if (user is null)
@@ -34,14 +38,16 @@ public sealed class LoginCommandHandler(UserManager<ApplicationUser> userManager
         // Right password: start counting failures from zero again.
         await userManager.ResetAccessFailedCountAsync(user);
 
-        // The user's roles are read ONCE, here, and written into the token. Later requests read them from
-        // the token, without asking the database. (So a role change takes effect at the next login.)
-        var roles = (await userManager.GetRolesAsync(user)).ToList();
+        // A new session: a short access token (with the user's roles inside) + a refresh token (saved as a hash).
+        var session = await sessionService.IssueAsync(user, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
 
-        var token = tokenService.CreateToken(user, roles);
-        return new LoginResponse(
-            token.Token,
-            token.ExpiresAtUtc,
-            new LoginUserResponse(user.Id, user.FullName, user.Email!, roles));
+        return new SignedInSession(
+            new LoginResponse(
+                session.AccessToken.Token,
+                session.AccessToken.ExpiresAtUtc,
+                new LoginUserResponse(user.Id, user.FullName, user.Email!, session.Roles)),
+            session.RefreshToken,
+            session.RefreshTokenExpiresAtUtc);
     }
 }

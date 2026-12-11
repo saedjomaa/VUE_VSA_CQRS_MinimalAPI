@@ -26,7 +26,15 @@ public sealed class JwtOptions
     [Required, MinLength(32)]
     public string SigningKey { get; init; } = null!;
 
-    /// <summary>How long a token stays valid. After that the user must log in again.</summary>
+    /// <summary>
+    /// How long an ACCESS token stays valid. Short on purpose: if one is stolen it is useless soon.
+    /// The Vue app gets a new one silently with its refresh token (POST /api/auth/refresh).
+    /// </summary>
     [Range(1, 1440)]
-    public int ExpirationMinutes { get; init; } = 60;
+    public int ExpirationMinutes { get; init; } = 15;
+
+    /// <summary>How long a REFRESH token (the HttpOnly cookie) stays valid: the session ends after this
+    /// many days without any refresh. Each refresh gives a new token with a new full period.</summary>
+    [Range(1, 90)]
+    public int RefreshTokenDays { get; init; } = 7;
 }

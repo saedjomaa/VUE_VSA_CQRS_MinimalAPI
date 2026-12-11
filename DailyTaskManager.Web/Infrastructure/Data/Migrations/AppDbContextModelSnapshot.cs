@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207013827_AddRoles";
+    public override string LastMigrationId => "20261210150647_AddRefreshTokens";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -198,6 +198,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OwnerId");
 
                 b.ToTable("Projects");
+            });
+
+        modelBuilder.Entity("DailyTaskManager.Web.Domain.RefreshToken", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("CreatedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("ExpiresAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<Guid?>("ReplacedByTokenId")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime?>("RevokedAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT")
+                    .IsFixedLength();
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("TokenHash")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.ToTable("RefreshTokens");
             });
 
         modelBuilder.Entity("DailyTaskManager.Web.Domain.Tag", b =>
@@ -437,6 +474,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("DailyTaskManager.Web.Domain.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("OwnerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("DailyTaskManager.Web.Domain.RefreshToken", b =>
+            {
+                b.HasOne("DailyTaskManager.Web.Domain.ApplicationUser", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
