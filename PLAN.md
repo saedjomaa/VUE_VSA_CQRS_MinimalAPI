@@ -125,7 +125,12 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   60 → 15 minutes; 6 new tests (`SessionTests`, 30 in total). Frontend: setup store `stores/auth.ts`,
   `restoreSession()` in `main.ts`, 401 → refresh → retry in `api/http.ts`. Optional concept **storeToRefs**
   applied in `ApiCheck.vue`.
-- [ ] **34.** Vue Router: routes, lazy loading, auth guards.
+- [x] **34.** Vue Router: routes, lazy loading, auth guards.
+  Every page is lazy (`() => import(...)`) under `src/features/<feature>/<Name>Page.vue`, as a `PagePlaceholder`
+  until its own phase. Routes: `/` dashboard, `/login`, `/register`, `/projects`, `/projects/:id`, `/tasks/:id`,
+  `/tags`, `/admin/users`, catch-all 404. Protected by default (`meta.public` opts out), `guestOnly`,
+  `requiresAdmin`; `?redirect=` back after login, checked by `safeRedirect()` (no open redirect). `App.vue` has the
+  header/nav and sends the user to login when the session ends on a page. The create-vue demo files were deleted.
 - [ ] **35.** Login + Register pages (`defineModel`, `v-focus`).
 - [ ] **36.** vue-i18n Arabic/English + RTL switching.
 

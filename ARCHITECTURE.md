@@ -266,15 +266,24 @@ ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
 ├── composables/   useApi, usePagination, useDebounce, useEventSource, useLocale
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
-├── router/        routes, lazy loading, guards
-├── components/    base components (BaseCard, BaseInput, BaseModal, DataTable, ...)
-├── features/      pages and components grouped by feature (projects, tasks, dashboard, auth)
+├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
+├── components/    base components (BaseCard, BaseInput, BaseModal, DataTable, ...), PagePlaceholder (temporary)
+├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
 ├── plugins/       toast plugin
 ├── directives/    v-focus, v-click-outside
 └── i18n/          ar.json, en.json
 ```
 
 The frontend mirrors the backend: it is organized **by feature** too.
+
+### Routing
+- Every route is lazy-loaded (`component: () => import(...)`) and named (`router.push({ name: 'projects' })`).
+- **Protected by default**, like the API: the `beforeEach` guard sends a logged-out user to
+  `/login?redirect=<where they wanted to go>`. `meta.public` opens a page, `meta.guestOnly` sends logged-in users
+  to the dashboard, `meta.requiresAdmin` needs the Admin role. After login, `safeRedirect()` accepts only app paths.
+- The guard only shapes the UI; the API's 401/403/404 remain the real protection.
+- `App.vue` watches `isAuthenticated`: if the session ends while the user stays on a protected page, it goes to login.
+- Route params reach pages as props (`props: true` + `defineProps<{ id: string }>()`).
 
 ### Calling the API
 ```

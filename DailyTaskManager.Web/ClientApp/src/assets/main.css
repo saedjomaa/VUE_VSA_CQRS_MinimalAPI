@@ -1,35 +1,10 @@
 @import './base.css';
 
-#app {
-  max-inline-size: 1280px;
-  margin-inline: auto;
-  padding: 2rem;
-  font-weight: normal;
-}
-
-a,
-.green {
+a {
   text-decoration: none;
   color: var(--color-primary);
-  transition: 0.4s;
-  padding: 3px;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: var(--color-background-mute);
-  }
-}
-
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
-
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+a:hover {
+  text-decoration: underline;
 }

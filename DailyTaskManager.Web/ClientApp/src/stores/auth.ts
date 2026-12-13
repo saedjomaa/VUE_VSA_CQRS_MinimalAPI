@@ -5,7 +5,7 @@ import { setAccessTokenProvider, setSessionRefresher } from '@/api/http'
 
 /**
  * The auth store: who is logged in, for the WHOLE app (every page and component reads the same store).
- *
+ * With Pinia we use storeToRefs. It works on the same idea as toRefs, but it takes only the state and the getters, and leaves the actions out.
  * Where the tokens live:
  *   - access token (15 minutes): only in this store, in memory. Not in localStorage, so a malicious script
  *     can't find it on disk. Lost on page reload, and that's fine:

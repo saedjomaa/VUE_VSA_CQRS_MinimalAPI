@@ -1,85 +1,113 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import { watch } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const { user, isAuthenticated, isAdmin } = storeToRefs(auth)
+const route = useRoute()
+const router = useRouter()
+
+async function logout(): Promise<void> {
+  await auth.logout()
+  await router.push({ name: 'login' })
+}
+
+// The guard runs only when the user NAVIGATES. If the session ends while they stay on a page (the refresh
+// token expired, or they logged out in another tab), this sends them to the login page right away.
+watch(isAuthenticated, (loggedIn) => {
+  if (!loggedIn && !route.meta.public) {
+    void router.replace({ name: 'login', query: { redirect: route.fullPath } })
+  }
+})
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <header class="app-header">
+    <RouterLink :to="{ name: 'dashboard' }" class="brand">Daily Task Manager</RouterLink>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+    <!-- RouterLink: a link that changes the page WITHOUT reloading it. It adds the class
+         "router-link-active" to the link of the current page (styled below). -->
+    <nav v-if="isAuthenticated" class="main-nav">
+      <RouterLink :to="{ name: 'dashboard' }">Dashboard</RouterLink>
+      <RouterLink :to="{ name: 'projects' }">Projects</RouterLink>
+      <RouterLink :to="{ name: 'tags' }">Tags</RouterLink>
+      <RouterLink v-if="isAdmin" :to="{ name: 'admin-users' }">Users</RouterLink>
+    </nav>
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
+    <div class="account">
+      <template v-if="isAuthenticated">
+        <span class="user-name">{{ user?.fullName }}</span>
+        <button type="button" @click="logout">Log out</button>
+      </template>
+      <template v-else>
+        <RouterLink :to="{ name: 'login' }">Log in</RouterLink>
+        <RouterLink :to="{ name: 'register' }">Register</RouterLink>
+      </template>
     </div>
   </header>
 
-  <RouterView />
+  <main class="app-main">
+    <!-- The page of the current address is shown here. -->
+    <RouterView />
+  </main>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+  padding-block: 0.75rem;
+  padding-inline: 1.5rem;
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-background-soft);
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+.brand {
+  color: var(--color-heading);
+  font-weight: 600;
 }
 
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
+.main-nav {
+  display: flex;
+  gap: 1rem;
 }
 
-nav a.router-link-exact-active {
+.main-nav a {
+  color: var(--color-text-muted);
+}
+
+.main-nav a.router-link-exact-active {
+  color: var(--color-primary);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  /* Pushes the account box to the END of the line: the right in English, the left in Arabic (RTL). */
+  margin-inline-start: auto;
+}
+
+.user-name {
+  color: var(--color-text-muted);
+}
+
+button {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
   color: var(--color-text);
+  cursor: pointer;
 }
 
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-  border: 0;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
+.app-main {
+  max-inline-size: 1100px;
+  margin-inline: auto;
+  padding: 1.5rem;
 }
 </style>

@@ -32,6 +32,9 @@ and [PLAN.md](PLAN.md).
 - **Sessions:** the access token lives only in the Pinia `auth` store (memory); never put a token in
   localStorage, sessionStorage or a URL. The refresh token is only the HttpOnly cookie, written by endpoints through
   `RefreshTokenCookie`; never return it in a JSON body. Components read store state with `storeToRefs()`.
+- **Routes & pages:** a page is `src/features/<feature>/<Name>Page.vue`, registered lazily with a `name` in
+  `src/router/index.ts`. Pages need a login unless `meta: { public: true }`; navigate by route name, never by
+  hard-coded paths; use `safeRedirect()` for any redirect taken from the URL.
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
   fixed color in a component.
 - **Vertical slices:** one use case = one folder `Features/<Area>/<Slice>/` with one file per part, same as the
