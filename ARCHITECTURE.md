@@ -264,14 +264,13 @@ Style (same as the Carter template):
 ```
 ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
-├── composables/   useApi, usePagination, useDebounce, useEventSource, useLocale
+├── composables/   useApi (done), usePagination, useDebounce, useEventSource
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
 ├── components/    base components (BaseCard, BaseInput, BaseModal, DataTable, ...), PagePlaceholder (temporary)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
 ├── plugins/       toast plugin
-├── directives/    focus.ts (v-focus, done), v-click-outside
-└── i18n/          ar.json, en.json
+└── directives/    focus.ts (v-focus, done), v-click-outside
 ```
 
 The frontend mirrors the backend: it is organized **by feature** too.

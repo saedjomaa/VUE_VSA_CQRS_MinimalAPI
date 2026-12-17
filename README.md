@@ -25,7 +25,6 @@ live notifications. The frontend is designed to use almost every Vue feature.
 | Auth | ASP.NET Core Identity (users) + JWT bearer tokens |
 | API docs | OpenAPI + Scalar UI |
 | Frontend | Vue 3.5 + TypeScript + Vite + Vue Router + Pinia |
-| Languages | Arabic + English with RTL/LTR switching (vue-i18n) |
 | Tests | xUnit + `WebApplicationFactory` |
 
 ---

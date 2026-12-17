@@ -136,7 +136,9 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   input inside a component too), `features/auth/AuthCard.vue` (frame with default + `footer` slots). Errors come
   from `ApiError`: `fieldError()` under each field, `Auth.EmailTaken` under the email, anything else at the top.
   Register logs the user in right after, and both pages keep `?redirect=`. The `ApiCheck` demo was deleted.
-- [ ] **36.** vue-i18n Arabic/English + RTL switching.
+- ~~**36.** vue-i18n Arabic/English + RTL switching.~~ **Removed** (2026-12-17, the user's decision: too much to
+  follow while learning). The app is English only; no vue-i18n. The number 36 is kept so the other phase numbers
+  stay the same. CSS logical properties stay (good practice, and RTL can still be added later).
 
 ## Part G — Frontend features
 - [ ] **37.** Base components with props, emits and slots (`BaseCard`, `BaseInput`).

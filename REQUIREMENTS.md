@@ -18,7 +18,7 @@ Vue 3.5 frontend **inside the same project**. The frontend should exercise almos
 | Authentication | ASP.NET Core Identity (core only: `UserManager`, no Identity UI/`MapIdentityApi`) + JWT; register/login are our own slices |
 | Roles | One `Admin` role (phases 16a–16c) for user management; roles travel in the JWT |
 | Frontend | Vue 3.5 + TypeScript + Vite + Vue Router + Pinia |
-| Languages | Arabic + English, with RTL/LTR switching (vue-i18n) |
+| Languages | English only. Multi-language (vue-i18n, Arabic/RTL) was removed by the user in phase 36 |
 | Structure | Vue lives **inside** the web project (`DailyTaskManager.Web/ClientApp`) — workplace rule |
 | Folder layout | Flat: no `src/`, `tests/`, `backend/` or `frontend/` folders |
 
@@ -66,7 +66,6 @@ Vue 3.5 frontend **inside the same project**. The frontend should exercise almos
 - When a task is created, changes status or gets a comment, the user sees a live notification (Server-Sent Events).
 
 ### User interface
-- Arabic and English, with automatic RTL/LTR direction.
 - Light and dark theme.
 - Toast messages for success and errors.
 - Friendly error page and 404 page.

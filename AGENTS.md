@@ -37,6 +37,8 @@ and [PLAN.md](PLAN.md).
   hard-coded paths; use `safeRedirect()` for any redirect taken from the URL.
 - **Forms:** fields use `BaseInput` with `v-model`; show server errors with `ApiError.fieldError('<field>')`
   under the field and other errors above the form; disable the submit button while sending.
+- **Language:** the app is English only. Do not add vue-i18n or another translation library (the user removed
+  phase 36). Show API errors with the server's text (`error.detail ?? error.title`).
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
   fixed color in a component.
 - **Vertical slices:** one use case = one folder `Features/<Area>/<Slice>/` with one file per part, same as the
@@ -85,8 +87,8 @@ and [PLAN.md](PLAN.md).
   (no assertion library, no mocks). Use `IClassFixture<DailyTaskManagerFactory>`, a new user per test
   (`factory.CreateLoggedInClientAsync()`), and `TestContext.Current.CancellationToken`. Never point tests at
   `dailytasks.db`; change test settings only through `UseSetting` in the factory.
-- **Frontend:** Vue 3.5 Composition API with `<script setup lang="ts">`, Pinia, Vue Router, vue-i18n.
-  Use CSS logical properties so RTL works.
+- **Frontend:** Vue 3.5 Composition API with `<script setup lang="ts">`, Pinia, Vue Router.
+  Use CSS logical properties (`margin-inline-start`, not `margin-left`).
 
 ## Commands
 Run from the solution root (`VUE_VSA_CQRS_MinimalAPI`):
