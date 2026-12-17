@@ -35,6 +35,8 @@ and [PLAN.md](PLAN.md).
 - **Routes & pages:** a page is `src/features/<feature>/<Name>Page.vue`, registered lazily with a `name` in
   `src/router/index.ts`. Pages need a login unless `meta: { public: true }`; navigate by route name, never by
   hard-coded paths; use `safeRedirect()` for any redirect taken from the URL.
+- **Forms:** fields use `BaseInput` with `v-model`; show server errors with `ApiError.fieldError('<field>')`
+  under the field and other errors above the form; disable the submit button while sending.
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
   fixed color in a component.
 - **Vertical slices:** one use case = one folder `Features/<Area>/<Slice>/` with one file per part, same as the

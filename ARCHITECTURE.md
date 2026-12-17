@@ -270,7 +270,7 @@ ClientApp/src/
 ├── components/    base components (BaseCard, BaseInput, BaseModal, DataTable, ...), PagePlaceholder (temporary)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
 ├── plugins/       toast plugin
-├── directives/    v-focus, v-click-outside
+├── directives/    focus.ts (v-focus, done), v-click-outside
 └── i18n/          ar.json, en.json
 ```
 

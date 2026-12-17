@@ -131,7 +131,11 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   `/tags`, `/admin/users`, catch-all 404. Protected by default (`meta.public` opts out), `guestOnly`,
   `requiresAdmin`; `?redirect=` back after login, checked by `safeRedirect()` (no open redirect). `App.vue` has the
   header/nav and sends the user to login when the session ends on a page. The create-vue demo files were deleted.
-- [ ] **35.** Login + Register pages (`defineModel`, `v-focus`).
+- [x] **35.** Login + Register pages (`defineModel`, `v-focus`).
+  `components/BaseInput.vue` (label + input + error, `defineModel`), `directives/focus.ts` (`vFocus`, focuses the
+  input inside a component too), `features/auth/AuthCard.vue` (frame with default + `footer` slots). Errors come
+  from `ApiError`: `fieldError()` under each field, `Auth.EmailTaken` under the email, anything else at the top.
+  Register logs the user in right after, and both pages keep `?redirect=`. The `ApiCheck` demo was deleted.
 - [ ] **36.** vue-i18n Arabic/English + RTL switching.
 
 ## Part G — Frontend features
