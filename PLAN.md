@@ -147,7 +147,12 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   `label for`/`id` and `aria-describedby` (hint + error), new `hint` prop. `BaseAlert` (chosen for emits): default
   slot for the message, `dismissible` prop, `defineEmits<{ close: [] }>()`; used for the login/register error.
   Skipped by the user: reactive props destructure, `inheritAttrs`/`useAttrs`, `v-once`.
-- [ ] **38.** `BaseModal` with `Teleport`.
+- [x] **38.** `BaseModal` with `Teleport`.
+  `BaseModal` (`v-model` open/closed, `title` prop, default + `footer` slots, title linked with `useId()` +
+  `aria-labelledby`); closes on Esc, a click on the background (`@click.self`) or ✕. Chosen by the user:
+  `<Teleport defer to="#modals">` (the `#modals` container is the last element of `App.vue`) and `nextTick` (focus
+  the dialog after it is drawn; the focus goes back to the opening button on close). Used for the "Log out?"
+  confirmation in `App.vue`. New theme variable `--color-overlay`.
 - [ ] **39.** Toast plugin (`app.use`) + `TransitionGroup`.
 - [ ] **40.** Projects list: `DataTable` with scoped slots, `usePagination`, `useDebounce`, filters synced to the URL.
 - [ ] **41.** Project details with nested routes.
@@ -173,9 +178,9 @@ you decide: apply it or skip it.
 
 | Group | Concept (phase) |
 |---|---|
-| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40), `<Teleport defer>` (38) |
+| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40), ~~`<Teleport defer>` (38)~~ ✅ applied |
 | Advanced components | generic `DataTable<T>` + `defineSlots` (40), `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
-| Reactivity | `toRefs` (33), `customRef` (40), `shallowRef` (42), `effectScope` (47), `nextTick` (38) |
+| Reactivity | `toRefs` (33), `customRef` (40), `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39), `v-bind()` in CSS (41) |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

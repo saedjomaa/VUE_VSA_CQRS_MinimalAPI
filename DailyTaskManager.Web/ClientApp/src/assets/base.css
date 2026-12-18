@@ -30,6 +30,8 @@
   --color-warning: #d97706;
   --color-danger: #dc2626;
 
+  --color-overlay: rgb(15 23 42 / 0.5); /* the dark layer behind a modal */
+
   /* Not colors, but shared too. */
   --radius: 8px;
   --shadow: 0 1px 3px rgb(15 23 42 / 0.1);
@@ -62,6 +64,8 @@
     --color-warning: #fbbf24;
     --color-danger: #f87171;
 
+    --color-overlay: rgb(0 0 0 / 0.6);
+
     --shadow: 0 1px 3px rgb(0 0 0 / 0.4);
   }
 }
@@ -87,6 +91,8 @@
   --color-success: #4ade80;
   --color-warning: #fbbf24;
   --color-danger: #f87171;
+
+  --color-overlay: rgb(0 0 0 / 0.6);
 
   --shadow: 0 1px 3px rgb(0 0 0 / 0.4);
 }

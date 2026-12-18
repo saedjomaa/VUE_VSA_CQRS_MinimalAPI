@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
+import BaseModal from '@/components/BaseModal.vue'
 
 const auth = useAuthStore()
 const { user, isAuthenticated, isAdmin } = storeToRefs(auth)
 const route = useRoute()
 const router = useRouter()
 
+// "Log out" first asks for confirmation in a modal.
+const isLogoutOpen = ref(false)
+
 async function logout(): Promise<void> {
+  isLogoutOpen.value = false
   await auth.logout()
   await router.push({ name: 'login' })
 }
@@ -39,7 +44,7 @@ watch(isAuthenticated, (loggedIn) => {
     <div class="account">
       <template v-if="isAuthenticated">
         <span class="user-name">{{ user?.fullName }}</span>
-        <button type="button" @click="logout">Log out</button>
+        <button type="button" @click="isLogoutOpen = true">Log out</button>
       </template>
       <template v-else>
         <RouterLink :to="{ name: 'login' }">Log in</RouterLink>
@@ -52,6 +57,18 @@ watch(isAuthenticated, (loggedIn) => {
     <!-- The page of the current address is shown here. -->
     <RouterView />
   </main>
+
+  <BaseModal v-model="isLogoutOpen" title="Log out?">
+    <p>You will need to log in again to see your tasks.</p>
+    <template #footer>
+      <button type="button" @click="isLogoutOpen = false">Cancel</button>
+      <button type="button" class="danger" @click="logout">Log out</button>
+    </template>
+  </BaseModal>
+
+  <!-- Every BaseModal is drawn here (its <Teleport defer to="#modals">), after the rest of the page.
+       The only fixed id in the app: there is exactly one modal container. -->
+  <div id="modals"></div>
 </template>
 
 <style scoped>
@@ -103,6 +120,14 @@ button {
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
+}
+
+/* The modal's buttons are written HERE (slot content), so these scoped styles reach them even though
+   Teleport draws them inside #modals. */
+button.danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-on-primary);
 }
 
 .app-main {

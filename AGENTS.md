@@ -38,7 +38,10 @@ and [PLAN.md](PLAN.md).
 - **Forms:** fields use `BaseInput` with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the
   submit button while sending. Never hard-code an element `id`: use `useId()`.
-- **Base components** (`src/components/Base*.vue`): a box/frame is a `BaseCard`, an error message a `BaseAlert`.
+- **Base components** (`src/components/Base*.vue`): a box/frame is a `BaseCard`, an error message a `BaseAlert`,
+  a dialog or confirmation a `BaseModal` (`v-model` + `title`). Modals always go through `BaseModal`, which
+  teleports to the single `#modals` container at the end of `App.vue` (`<Teleport defer>`); keep that container
+  last and never add another fixed id.
   A component never hides or changes its parent's state itself: it emits an event (`defineEmits`) and the parent
   decides. `BaseInput` does not forward unknown attributes to its `<input>` (the user skipped `inheritAttrs`): add a prop.
 - **Language:** the app is English only. Do not add vue-i18n or another translation library (the user removed
