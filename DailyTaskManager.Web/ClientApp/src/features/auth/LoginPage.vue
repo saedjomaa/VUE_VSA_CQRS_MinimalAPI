@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { toApiError, type ApiError } from '@/api/apiError'
+import BaseAlert from '@/components/BaseAlert.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { vFocus } from '@/directives/focus'
 import { safeRedirect } from '@/router/redirect'
@@ -40,9 +41,10 @@ async function submit(): Promise<void> {
     <!-- @submit.prevent: handle the form in JavaScript; .prevent stops the browser from reloading the page. -->
     <form novalidate @submit.prevent="submit">
       <!-- A general error (wrong password, locked account, too many attempts, server down). -->
-      <p v-if="error && !error.isValidation" class="form-error" role="alert">
+      <!-- @close: BaseAlert's ✕ was clicked. We clear the error, so the v-if hides the alert. -->
+      <BaseAlert v-if="error && !error.isValidation" dismissible @close="error = null">
         {{ error.detail ?? error.title }}
-      </p>
+      </BaseAlert>
 
       <!-- v-focus: the cursor starts in the email field. v-model works on our component like on an <input>. -->
       <BaseInput

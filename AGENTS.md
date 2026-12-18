@@ -35,8 +35,12 @@ and [PLAN.md](PLAN.md).
 - **Routes & pages:** a page is `src/features/<feature>/<Name>Page.vue`, registered lazily with a `name` in
   `src/router/index.ts`. Pages need a login unless `meta: { public: true }`; navigate by route name, never by
   hard-coded paths; use `safeRedirect()` for any redirect taken from the URL.
-- **Forms:** fields use `BaseInput` with `v-model`; show server errors with `ApiError.fieldError('<field>')`
-  under the field and other errors above the form; disable the submit button while sending.
+- **Forms:** fields use `BaseInput` with `v-model` (help text through its `hint` prop); show server errors with
+  `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the
+  submit button while sending. Never hard-code an element `id`: use `useId()`.
+- **Base components** (`src/components/Base*.vue`): a box/frame is a `BaseCard`, an error message a `BaseAlert`.
+  A component never hides or changes its parent's state itself: it emits an event (`defineEmits`) and the parent
+  decides. `BaseInput` does not forward unknown attributes to its `<input>` (the user skipped `inheritAttrs`): add a prop.
 - **Language:** the app is English only. Do not add vue-i18n or another translation library (the user removed
   phase 36). Show API errors with the server's text (`error.detail ?? error.title`).
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a

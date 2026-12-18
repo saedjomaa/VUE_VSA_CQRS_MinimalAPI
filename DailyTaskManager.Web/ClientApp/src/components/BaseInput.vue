@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { computed, useId } from 'vue'
+
 /**
- * A text field with its label and its error message. Used with v-model, like a normal <input>:
+ * A text field with its label, an optional hint and its error message. Used with v-model, like a normal <input>:
  *
  *   <BaseInput v-model="email" label="Email" type="email" :error="errors.email" />
+ *   <BaseInput v-model="password" label="Password" type="password" hint="At least 8 characters." />
  *
- * Phase 37 extends it (more props, slots and the optional concepts chosen there).
+ * Only the props below reach the <input>. Any other attribute (class, style, placeholder...) lands on the outer
+ * <div> (Vue's default "attribute inheritance"), so add a prop here when the input needs a new attribute.
  */
 
 // defineModel: the two-way binding of v-model in ONE line. It is a ref:
@@ -13,32 +17,50 @@
 // Without defineModel we would need a "modelValue" prop + an "update:modelValue" event (see the explanation).
 const model = defineModel<string>({ required: true })
 
-defineProps<{
+const props = defineProps<{
   label: string
   /** Any <input> type: text, email, password... */
   type?: string
+  /** A help text under the field, always visible (e.g. the password rules). */
+  hint?: string
   /** The message under the field (e.g. from the server's validation errors). */
   error?: string
   autocomplete?: string
   required?: boolean
 }>()
+
+// useId(): a unique id for THIS copy of the component, e.g. "v-0", "v-1"... Two BaseInputs on one page never
+// share an id, and we don't have to invent names. We build the ids of the input, the hint and the error from it.
+const id = useId()
+const hintId = `${id}-hint`
+const errorId = `${id}-error`
+
+// aria-describedby: "these elements describe the field". A screen reader reads the label, then the hint and
+// the error, when the user enters the field. Only the ids of the texts that are shown right now.
+const describedBy = computed(
+  () =>
+    [props.hint ? hintId : null, props.error ? errorId : null].filter(Boolean).join(' ') ||
+    undefined,
+)
 </script>
 
 <template>
   <div class="field">
-    <label>
-      <span class="label">{{ label }}</span>
-      <!-- v-model="model" on the real input: typing writes model.value, which updates the parent. -->
-      <input
-        v-model="model"
-        :type="type ?? 'text'"
-        :autocomplete="autocomplete"
-        :required="required"
-        :aria-invalid="error ? 'true' : undefined"
-        :class="{ invalid: error }"
-      />
-    </label>
-    <p v-if="error" class="error">{{ error }}</p>
+    <!-- for="id" links the label to the input: clicking the label focuses the input. -->
+    <label :for="id" class="label">{{ label }}</label>
+    <!-- v-model="model" on the real input: typing writes model.value, which updates the parent. -->
+    <input
+      :id="id"
+      v-model="model"
+      :type="type ?? 'text'"
+      :autocomplete="autocomplete"
+      :required="required"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="describedBy"
+      :class="{ invalid: error }"
+    />
+    <p v-if="hint" :id="hintId" class="hint">{{ hint }}</p>
+    <p v-if="error" :id="errorId" class="error">{{ error }}</p>
   </div>
 </template>
 
@@ -73,9 +95,17 @@ input.invalid {
   border-color: var(--color-danger);
 }
 
+.hint,
 .error {
   margin-block-start: 0.25rem;
-  color: var(--color-danger);
   font-size: 0.85rem;
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
 }
 </style>

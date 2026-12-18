@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
 import { toApiError, type ApiError } from '@/api/apiError'
+import BaseAlert from '@/components/BaseAlert.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { vFocus } from '@/directives/focus'
 import { safeRedirect } from '@/router/redirect'
@@ -45,13 +46,13 @@ async function submit(): Promise<void> {
 <template>
   <AuthCard title="Create an account">
     <form novalidate @submit.prevent="submit">
-      <p
+      <BaseAlert
         v-if="error && !error.isValidation && error.code !== 'Auth.EmailTaken'"
-        class="form-error"
-        role="alert"
+        dismissible
+        @close="error = null"
       >
         {{ error.detail ?? error.title }}
-      </p>
+      </BaseAlert>
 
       <BaseInput
         v-model="form.fullName"
@@ -75,9 +76,9 @@ async function submit(): Promise<void> {
         type="password"
         autocomplete="new-password"
         required
+        hint="At least 8 characters, with a lowercase letter and a digit."
         :error="error?.fieldError('password')"
       />
-      <p class="hint">At least 8 characters, with a lowercase letter and a digit.</p>
 
       <button type="submit" class="submit" :disabled="isSubmitting">
         {{ isSubmitting ? 'Creating…' : 'Create account' }}
@@ -90,11 +91,3 @@ async function submit(): Promise<void> {
     </template>
   </AuthCard>
 </template>
-
-<style scoped>
-.hint {
-  margin-block: -0.5rem 1rem;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
-}
-</style>

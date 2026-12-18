@@ -141,7 +141,12 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   stay the same. CSS logical properties stay (good practice, and RTL can still be added later).
 
 ## Part G — Frontend features
-- [ ] **37.** Base components with props, emits and slots (`BaseCard`, `BaseInput`).
+- [x] **37.** Base components with props, emits and slots (`BaseCard`, `BaseInput`).
+  `BaseCard` (prop `title`; slots `header` with an `<h2>` fallback, default, `footer`), now the frame of
+  `AuthCard` (fills `#header` with an `<h1>`, passes its slots on). `BaseInput`: `useId()` (chosen) for
+  `label for`/`id` and `aria-describedby` (hint + error), new `hint` prop. `BaseAlert` (chosen for emits): default
+  slot for the message, `dismissible` prop, `defineEmits<{ close: [] }>()`; used for the login/register error.
+  Skipped by the user: reactive props destructure, `inheritAttrs`/`useAttrs`, `v-once`.
 - [ ] **38.** `BaseModal` with `Teleport`.
 - [ ] **39.** Toast plugin (`app.use`) + `TransitionGroup`.
 - [ ] **40.** Projects list: `DataTable` with scoped slots, `usePagination`, `useDebounce`, filters synced to the URL.
@@ -168,9 +173,9 @@ you decide: apply it or skip it.
 
 | Group | Concept (phase) |
 |---|---|
-| Vue 3.5 | reactive props destructure (37), `useId()` (37), `onWatcherCleanup()` (40), `<Teleport defer>` (38) |
-| Advanced components | generic `DataTable<T>` + `defineSlots` (40), `defineOptions` + `useAttrs` (37), `v-memo` (43), `v-once` (37) |
+| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40), `<Teleport defer>` (38) |
+| Advanced components | generic `DataTable<T>` + `defineSlots` (40), `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
 | Reactivity | `toRefs` (33), `customRef` (40), `shallowRef` (42), `effectScope` (47), `nextTick` (38) |
-| CSS | scoped CSS (37), CSS Modules (39), `v-bind()` in CSS (41) |
+| CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39), `v-bind()` in CSS (41) |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |
