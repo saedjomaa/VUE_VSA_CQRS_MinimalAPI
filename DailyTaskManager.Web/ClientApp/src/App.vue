@@ -4,8 +4,11 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import BaseModal from '@/components/BaseModal.vue'
+import ToastContainer from '@/components/ToastContainer.vue'
+import { useToast } from '@/plugins/toast'
 
 const auth = useAuthStore()
+const toast = useToast()
 const { user, isAuthenticated, isAdmin } = storeToRefs(auth)
 const route = useRoute()
 const router = useRouter()
@@ -17,6 +20,7 @@ async function logout(): Promise<void> {
   isLogoutOpen.value = false
   await auth.logout()
   await router.push({ name: 'login' })
+  toast.info('You have logged out.')
 }
 
 // The guard runs only when the user NAVIGATES. If the session ends while they stay on a page (the refresh
@@ -69,6 +73,9 @@ watch(isAuthenticated, (loggedIn) => {
   <!-- Every BaseModal is drawn here (its <Teleport defer to="#modals">), after the rest of the page.
        The only fixed id in the app: there is exactly one modal container. -->
   <div id="modals"></div>
+
+  <!-- The toasts of every page are drawn here (see src/plugins/toast.ts). -->
+  <ToastContainer />
 </template>
 
 <style scoped>

@@ -6,11 +6,13 @@ import { toApiError, type ApiError } from '@/api/apiError'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { vFocus } from '@/directives/focus'
+import { useToast } from '@/plugins/toast'
 import { safeRedirect } from '@/router/redirect'
 import { useAuthStore } from '@/stores/auth'
 import AuthCard from './AuthCard.vue'
 
 const auth = useAuthStore()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 
@@ -35,6 +37,7 @@ async function submit(): Promise<void> {
     // The account exists: log in with the same email and password, so the user doesn't type them again.
     await auth.login({ email: form.email, password: form.password })
     await router.replace(safeRedirect(route.query.redirect))
+    toast.success('Your account is ready.')
   } catch (caught) {
     error.value = toApiError(caught)
   } finally {

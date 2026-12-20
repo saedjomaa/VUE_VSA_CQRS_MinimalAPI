@@ -44,6 +44,9 @@ and [PLAN.md](PLAN.md).
   last and never add another fixed id.
   A component never hides or changes its parent's state itself: it emits an event (`defineEmits`) and the parent
   decides. `BaseInput` does not forward unknown attributes to its `<input>` (the user skipped `inheritAttrs`): add a prop.
+- **Toasts:** a short "it worked" message (saved, deleted, logged in) is `useToast().success(...)`
+  (`src/plugins/toast.ts`); never a second toast list or container (`ToastContainer` is used once, in `App.vue`).
+  Errors the user must fix stay in a `BaseAlert` near the form. Styles use `<style scoped>` (the user skipped CSS Modules).
 - **Language:** the app is English only. Do not add vue-i18n or another translation library (the user removed
   phase 36). Show API errors with the server's text (`error.detail ?? error.title`).
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a

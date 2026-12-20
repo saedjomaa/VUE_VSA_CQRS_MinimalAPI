@@ -153,7 +153,13 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   `<Teleport defer to="#modals">` (the `#modals` container is the last element of `App.vue`) and `nextTick` (focus
   the dialog after it is drawn; the focus goes back to the opening button on close). Used for the "Log out?"
   confirmation in `App.vue`. New theme variable `--color-overlay`.
-- [ ] **39.** Toast plugin (`app.use`) + `TransitionGroup`.
+- [x] **39.** Toast plugin (`app.use`) + `TransitionGroup`.
+  `src/plugins/toast.ts`: `createToast()` plugin (`app.use` in `main.ts`) whose `install` does `app.provide()` of one
+  toast service; components call `useToast()` (`inject`, chosen by the user over `globalProperties`).
+  `toast.success/error/info(message)`, auto-close after 4 s, `dismiss(id)`; `items` is `readonly()`.
+  `ToastContainer.vue` (once, in `App.vue`) draws them in a `<TransitionGroup name="toast">` (enter/leave/move
+  classes, `:key` = toast id, `aria-live="polite"`). Used after log in, register and log out (the user's choice).
+  Skipped by the user: CSS Modules.
 - [ ] **40.** Projects list: `DataTable` with scoped slots, `usePagination`, `useDebounce`, filters synced to the URL.
 - [ ] **41.** Project details with nested routes.
 - [ ] **42.** List ↔ Kanban view with a dynamic component.
@@ -181,6 +187,6 @@ you decide: apply it or skip it.
 | Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40), ~~`<Teleport defer>` (38)~~ ✅ applied |
 | Advanced components | generic `DataTable<T>` + `defineSlots` (40), `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
 | Reactivity | `toRefs` (33), `customRef` (40), `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
-| CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39), `v-bind()` in CSS (41) |
+| CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, `v-bind()` in CSS (41) |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

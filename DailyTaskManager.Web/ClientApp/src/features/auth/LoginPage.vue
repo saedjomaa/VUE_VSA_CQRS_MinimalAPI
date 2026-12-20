@@ -5,11 +5,13 @@ import { toApiError, type ApiError } from '@/api/apiError'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { vFocus } from '@/directives/focus'
+import { useToast } from '@/plugins/toast'
 import { safeRedirect } from '@/router/redirect'
 import { useAuthStore } from '@/stores/auth'
 import AuthCard from './AuthCard.vue'
 
 const auth = useAuthStore()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 
@@ -27,6 +29,7 @@ async function submit(): Promise<void> {
     await auth.login(form)
     // Back to the page the guard sent us away from (?redirect=...), or the dashboard.
     await router.replace(safeRedirect(route.query.redirect))
+    toast.success(`Welcome back, ${auth.user?.fullName}.`)
   } catch (caught) {
     error.value = toApiError(caught)
     form.password = ''
