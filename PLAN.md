@@ -1,4 +1,4 @@
-# Daily Task Manager — Build Plan (50 phases + 4 added: 16a–16c, 48a)
+# Daily Task Manager — Build Plan (50 phases + 5 added: 16a–16c, 40b, 48a)
 
 We build **one phase at a time**. Each phase: explain the concept → write a little code → run and verify → summarize.
 Tick a box when the phase is done.
@@ -160,7 +160,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   `ToastContainer.vue` (once, in `App.vue`) draws them in a `<TransitionGroup name="toast">` (enter/leave/move
   classes, `:key` = toast id, `aria-live="polite"`). Used after log in, register and log out (the user's choice).
   Skipped by the user: CSS Modules.
-- [ ] **40.** Projects list: `DataTable` with scoped slots, `usePagination`, `useDebounce`, filters synced to the URL.
+- [x] **40a.** Projects list, part 1: `DataTable` with scoped slots. *(Phase 40 split in two by the user.)*
+  `DataTable.vue` is generic (`<script setup generic="T extends { id }">`, chosen by the user) with `defineSlots`:
+  one scoped slot per cell (`cell-<key>`, gets `{ row }`; fallback = the value as text) and an `empty` slot.
+  Column type `DataTableColumn<T>` in `components/dataTableColumn.ts` (`key: keyof T`). `ProjectsPage` loads the
+  first page with `useApi(projectsApi.list, { immediate: true })` and fills the name (color dot + link + Archived
+  badge), description and date cells. Checked: a wrong key or `row.nmae` is a type-check error.
+- [ ] **40b.** Projects list, part 2: search with `useDebounce` (with `onWatcherCleanup`, chosen), sort, show
+  archived, `usePagination`, filters synced to the URL. (`customRef` skipped by the user.)
 - [ ] **41.** Project details with nested routes.
 - [ ] **42.** List ↔ Kanban view with a dynamic component.
 - [ ] **43.** Kanban drag & drop.
@@ -184,9 +191,9 @@ you decide: apply it or skip it.
 
 | Group | Concept (phase) |
 |---|---|
-| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40), ~~`<Teleport defer>` (38)~~ ✅ applied |
-| Advanced components | generic `DataTable<T>` + `defineSlots` (40), `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
-| Reactivity | `toRefs` (33), `customRef` (40), `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
+| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40b) ✅ chosen, ~~`<Teleport defer>` (38)~~ ✅ applied |
+| Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
+| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, `v-bind()` in CSS (41) |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

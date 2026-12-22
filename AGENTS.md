@@ -44,6 +44,8 @@ and [PLAN.md](PLAN.md).
   last and never add another fixed id.
   A component never hides or changes its parent's state itself: it emits an event (`defineEmits`) and the parent
   decides. `BaseInput` does not forward unknown attributes to its `<input>` (the user skipped `inheritAttrs`): add a prop.
+- **Tables:** a list of items is a `DataTable` with typed columns (`DataTableColumn<Item>[]`); change how a cell looks
+  with its scoped slot `#cell-<key>="{ row }"`, never by copying the table. Rows need an `id` (it is the `:key`).
 - **Toasts:** a short "it worked" message (saved, deleted, logged in) is `useToast().success(...)`
   (`src/plugins/toast.ts`); never a second toast list or container (`ToastContainer` is used once, in `App.vue`).
   Errors the user must fix stay in a `BaseAlert` near the form. Styles use `<style scoped>` (the user skipped CSS Modules).
