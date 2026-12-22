@@ -264,7 +264,7 @@ Style (same as the Carter template):
 ```
 ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
-├── composables/   useApi (done), usePagination, useDebounce, useEventSource
+├── composables/   useApi, usePagination, useDebounce (done), useEventSource
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
 ├── components/    base components: BaseCard, BaseInput, BaseAlert, BaseModal, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)

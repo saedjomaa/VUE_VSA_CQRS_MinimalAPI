@@ -46,6 +46,10 @@ and [PLAN.md](PLAN.md).
   decides. `BaseInput` does not forward unknown attributes to its `<input>` (the user skipped `inheritAttrs`): add a prop.
 - **Tables:** a list of items is a `DataTable` with typed columns (`DataTableColumn<Item>[]`); change how a cell looks
   with its scoped slot `#cell-<key>="{ row }"`, never by copying the table. Rows need an `id` (it is the `:key`).
+- **List filters** (search, sort, page...) live in the URL query, never in a second copy of state: parse and check
+  them in a `<feature>Filters.ts` file (bad values → defaults, defaults left out of the URL), change them with
+  `router.push({ query })`, and load the list in `watch(filters, …, { immediate: true })`. A search box goes
+  through `useDebounce` before it reaches the URL; the pager uses `usePagination`.
 - **Toasts:** a short "it worked" message (saved, deleted, logged in) is `useToast().success(...)`
   (`src/plugins/toast.ts`); never a second toast list or container (`ToastContainer` is used once, in `App.vue`).
   Errors the user must fix stay in a `BaseAlert` near the form. Styles use `<style scoped>` (the user skipped CSS Modules).

@@ -166,8 +166,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   Column type `DataTableColumn<T>` in `components/dataTableColumn.ts` (`key: keyof T`). `ProjectsPage` loads the
   first page with `useApi(projectsApi.list, { immediate: true })` and fills the name (color dot + link + Archived
   badge), description and date cells. Checked: a wrong key or `row.nmae` is a type-check error.
-- [ ] **40b.** Projects list, part 2: search with `useDebounce` (with `onWatcherCleanup`, chosen), sort, show
+- [x] **40b.** Projects list, part 2: search with `useDebounce` (with `onWatcherCleanup`, chosen), sort, show
   archived, `usePagination`, filters synced to the URL. (`customRef` skipped by the user.)
+  The URL is the only store of the filters (`features/projects/projectFilters.ts`: `parseProjectFilters` checks
+  every value, bad ones become defaults; `toProjectQuery` leaves defaults out). Sort and "Show archived" use writable
+  computeds (`get` reads the URL, `set` pushes a new one); search box → `useDebounce` (300 ms, timer cancelled
+  with `onWatcherCleanup`) → URL. `watch(filters, …, { immediate: true })` loads the page; `?page=` past the end
+  moves to the last page. `usePagination` only calculates (pageCount, hasPrevious/Next, firstItem/lastItem).
+  Checked: typing "web" = one request, Back/Forward restore the list and the box, leaving within 300 ms sends nothing.
 - [ ] **41.** Project details with nested routes.
 - [ ] **42.** List ↔ Kanban view with a dynamic component.
 - [ ] **43.** Kanban drag & drop.
@@ -191,7 +197,7 @@ you decide: apply it or skip it.
 
 | Group | Concept (phase) |
 |---|---|
-| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, `onWatcherCleanup()` (40b) ✅ chosen, ~~`<Teleport defer>` (38)~~ ✅ applied |
+| Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, ~~`onWatcherCleanup()` (40b)~~ ✅ applied, ~~`<Teleport defer>` (38)~~ ✅ applied |
 | Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
 | Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, `v-bind()` in CSS (41) |
