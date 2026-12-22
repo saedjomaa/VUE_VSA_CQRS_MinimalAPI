@@ -49,7 +49,8 @@ and [PLAN.md](PLAN.md).
 - **List filters** (search, sort, page...) live in the URL query, never in a second copy of state: parse and check
   them in a `<feature>Filters.ts` file (bad values → defaults, defaults left out of the URL), change them with
   `router.push({ query })`, and load the list in `watch(filters, …, { immediate: true })`. A search box goes
-  through `useDebounce` before it reaches the URL; the pager uses `usePagination`.
+  through `useDebounce` before it reaches the URL. Keep this logic in a `use<Feature>Filters.ts` composable next to
+  the page (see `useProjectFilters.ts`), not in the page. The pager is a `BasePager` (it only emits `change`).
 - **Toasts:** a short "it worked" message (saved, deleted, logged in) is `useToast().success(...)`
   (`src/plugins/toast.ts`); never a second toast list or container (`ToastContainer` is used once, in `App.vue`).
   Errors the user must fix stay in a `BaseAlert` near the form. Styles use `<style scoped>` (the user skipped CSS Modules).

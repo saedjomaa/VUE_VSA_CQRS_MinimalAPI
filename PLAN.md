@@ -174,6 +174,7 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   with `onWatcherCleanup`) → URL. `watch(filters, …, { immediate: true })` loads the page; `?page=` past the end
   moves to the last page. `usePagination` only calculates (pageCount, hasPrevious/Next, firstItem/lastItem).
   Checked: typing "web" = one request, Back/Forward restore the list and the box, leaving within 300 ms sends nothing.
+  Afterwards the page was split at the user's request: URL + search logic → `useProjectFilters.ts`, pager → `BasePager.vue`.
 - [ ] **41.** Project details with nested routes.
 - [ ] **42.** List ↔ Kanban view with a dynamic component.
 - [ ] **43.** Kanban drag & drop.

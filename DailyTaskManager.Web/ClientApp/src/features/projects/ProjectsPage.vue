@@ -1,49 +1,23 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { projectsApi, type ProjectListItem, type ProjectSort } from '@/api/projects'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import BasePager from '@/components/BasePager.vue'
 import DataTable from '@/components/DataTable.vue'
 import type { DataTableColumn } from '@/components/dataTableColumn'
 import { useApi } from '@/composables/useApi'
-import { useDebounce } from '@/composables/useDebounce'
-import { usePagination } from '@/composables/usePagination'
-import {
-  parseProjectFilters,
-  projectSorts,
-  toProjectQuery,
-  type ProjectFilters,
-} from './projectFilters'
+import { projectSorts } from './projectFilters'
+import { useProjectFilters } from './useProjectFilters'
 
 const PAGE_SIZE = 10
 
 const route = useRoute()
-const router = useRouter()
 
-// ---------- The filters live in the URL ----------
+// ---------- The filters (kept in the URL: see useProjectFilters.ts) ----------
 
-// The URL is the ONE place the filters are kept. This computed reads them from ?search=...&page=...,
-// so Back/Forward, a reload or a shared link all give the same list.
-const filters = computed(() => parseProjectFilters(route.query))
-
-/** Change some filters = go to the same page with a new query string. */
-function updateFilters(changes: Partial<ProjectFilters>, options: { replace?: boolean } = {}): void {
-  const query = toProjectQuery({ ...filters.value, ...changes })
-  // push: a new history entry (Back returns to the previous list); replace: overwrite the current one.
-  void (options.replace ? router.replace({ query }) : router.push({ query }))
-}
-
-// A WRITABLE computed: get reads the URL, set writes it. So v-model works on a value kept in the URL.
-const sort = computed({
-  get: () => filters.value.sort,
-  set: (value: ProjectSort) => updateFilters({ sort: value, page: 1 }),
-})
-
-const includeArchived = computed({
-  get: () => filters.value.includeArchived,
-  set: (value: boolean) => updateFilters({ includeArchived: value, page: 1 }),
-})
+const { filters, updateFilters, sort, includeArchived, searchText } = useProjectFilters()
 
 const sortLabels: Record<ProjectSort, string> = {
   '-createdAt': 'Newest first',
@@ -51,29 +25,6 @@ const sortLabels: Record<ProjectSort, string> = {
   name: 'Name (A–Z)',
   '-name': 'Name (Z–A)',
 }
-
-// ---------- Search: the box changes on every key, the URL only after a pause ----------
-
-const searchText = ref(filters.value.search)
-const debouncedSearch = useDebounce(searchText, 300)
-
-// 300 ms after the last key press: put the search in the URL (and go back to page 1).
-watch(debouncedSearch, (value) => {
-  const search = value.trim()
-  if (search !== filters.value.search) {
-    updateFilters({ search, page: 1 })
-  }
-})
-
-// The URL changed without typing (Back button, a link): show its search in the box.
-watch(
-  () => filters.value.search,
-  (search) => {
-    if (search !== searchText.value.trim()) {
-      searchText.value = search
-    }
-  },
-)
 
 // ---------- Loading the list ----------
 
@@ -98,16 +49,10 @@ watch(
   { immediate: true },
 )
 
-const { pageCount, hasPrevious, hasNext, firstItem, lastItem } = usePagination({
-  page: () => filters.value.page,
-  pageSize: PAGE_SIZE,
-  totalCount: () => list.value?.totalCount ?? 0,
-})
-
 // ?page=9 but there are only 3 pages (an old link, or the last item was deleted): go to the last page.
 watch(list, (result) => {
   if (result && result.items.length === 0 && result.totalCount > 0) {
-    updateFilters({ page: pageCount.value }, { replace: true })
+    updateFilters({ page: Math.ceil(result.totalCount / PAGE_SIZE) }, { replace: true })
   }
 })
 
@@ -185,21 +130,14 @@ function formatDate(value: string): string {
       </template>
     </DataTable>
 
-    <div class="pager">
-      <p v-if="list.totalCount > 0" class="muted">
-        Showing {{ firstItem }}–{{ lastItem }} of {{ list.totalCount }} projects.
-      </p>
-
-      <nav v-if="pageCount > 1" class="pager-buttons" aria-label="Pages">
-        <button type="button" :disabled="!hasPrevious" @click="updateFilters({ page: filters.page - 1 })">
-          Previous
-        </button>
-        <span>Page {{ filters.page }} of {{ pageCount }}</span>
-        <button type="button" :disabled="!hasNext" @click="updateFilters({ page: filters.page + 1 })">
-          Next
-        </button>
-      </nav>
-    </div>
+    <!-- BasePager only says "go to page N" (@change); we decide how: by changing ?page= in the URL. -->
+    <BasePager
+      :page="filters.page"
+      :page-size="PAGE_SIZE"
+      :total-count="list.totalCount"
+      item-name="projects"
+      @change="updateFilters({ page: $event })"
+    />
   </div>
 </template>
 
@@ -282,36 +220,5 @@ select {
 
 .muted {
   color: var(--color-text-muted);
-}
-
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-start: 0.75rem;
-  font-size: 0.9rem;
-}
-
-.pager-buttons {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.pager-buttons button {
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.pager-buttons button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 </style>
