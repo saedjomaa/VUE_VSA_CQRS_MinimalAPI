@@ -15,6 +15,16 @@ export interface TaskListQuery {
   pageSize?: number
 }
 
+/** Matches CreateTaskRequest and UpdateTaskRequest (same fields). The status is not here: it has its own call. */
+export interface TaskInput {
+  title: string
+  description: string | null
+  priority: TaskPriority
+  dueDate: IsoDayString | null
+  /** ALL the tags the task should have. In an update, a missing tag is removed from the task. */
+  tagIds: Guid[]
+}
+
 // ---------- Responses ----------
 
 /** Matches GetTasksByProjectTagResponse. */
@@ -40,6 +50,14 @@ export interface TaskListItem {
   attachmentCount: number
 }
 
+/** Matches CreateTaskResponse. */
+export interface CreatedTask extends Pick<
+  TaskListItem,
+  'id' | 'title' | 'description' | 'status' | 'priority' | 'dueDate' | 'createdAtUtc' | 'tags'
+> {
+  projectId: Guid
+}
+
 // ---------- Calls ----------
 
 export const tasksApi = {
@@ -52,5 +70,21 @@ export const tasksApi = {
       params: query,
     })
     return response.data
+  },
+
+  /** POST /api/projects/{projectId}/tasks → 201. A new task is always "Todo". Errors: 400 (fields), 404. */
+  async create(projectId: Guid, input: TaskInput): Promise<CreatedTask> {
+    const response = await http.post<CreatedTask>(`/projects/${projectId}/tasks`, input)
+    return response.data
+  },
+
+  /** PUT /api/tasks/{id} → 204. Replaces every field of TaskInput. Errors: 400, 404. */
+  async update(id: Guid, input: TaskInput): Promise<void> {
+    await http.put(`/tasks/${id}`, input)
+  },
+
+  /** DELETE /api/tasks/{id} → 204. Deletes its comments and attachments too. Error: 404. */
+  async remove(id: Guid): Promise<void> {
+    await http.delete(`/tasks/${id}`)
   },
 }

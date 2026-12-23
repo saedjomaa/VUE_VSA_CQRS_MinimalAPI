@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /** /projects/:id/settings — edit, archive/restore or delete the project. */
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { toApiError, type ApiError } from '@/api/apiError'
 import { projectsApi, type ProjectDetails } from '@/api/projects'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseCard from '@/components/BaseCard.vue'
-import BaseInput from '@/components/BaseInput.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import { useToast } from '@/plugins/toast'
+import ProjectForm from './ProjectForm.vue'
 
 const props = defineProps<{ project: ProjectDetails }>()
 
@@ -18,13 +18,7 @@ const emit = defineEmits<{ changed: [] }>()
 const router = useRouter()
 const toast = useToast()
 
-// A COPY of the project's values: typing must not change the header before the user saves (props are read-only).
-const form = reactive({
-  name: props.project.name,
-  description: props.project.description ?? '',
-  color: props.project.color,
-})
-
+// The state of archive/restore and delete. The edit form (ProjectForm) has its own.
 const error = ref<ApiError | null>(null)
 const isBusy = ref(false)
 const isDeleteOpen = ref(false)
@@ -44,11 +38,9 @@ async function run(action: () => Promise<void>): Promise<boolean> {
   }
 }
 
-async function save(): Promise<void> {
-  if (await run(() => projectsApi.update(props.project.id, form))) {
-    emit('changed')
-    toast.success('Project saved.')
-  }
+function onSaved(): void {
+  emit('changed')
+  toast.success('Project saved.')
 }
 
 async function toggleArchived(): Promise<void> {
@@ -72,30 +64,12 @@ async function remove(): Promise<void> {
 
 <template>
   <div class="settings">
-    <BaseAlert v-if="error && !error.isValidation" dismissible @close="error = null">
+    <BaseAlert v-if="error" dismissible @close="error = null">
       {{ error.detail ?? error.title }}
     </BaseAlert>
 
     <BaseCard title="Edit">
-      <form novalidate @submit.prevent="save">
-        <BaseInput v-model="form.name" label="Name" required :error="error?.fieldError('name')" />
-
-        <label class="field">
-          Description
-          <textarea v-model="form.description" rows="4"></textarea>
-        </label>
-        <p v-if="error?.fieldError('description')" class="field-error">
-          {{ error.fieldError('description') }}
-        </p>
-
-        <label class="field">
-          Color
-          <input v-model="form.color" type="color" />
-        </label>
-        <p v-if="error?.fieldError('color')" class="field-error">{{ error.fieldError('color') }}</p>
-
-        <button type="submit" class="primary" :disabled="isBusy">Save</button>
-      </form>
+      <ProjectForm :project="project" @saved="onSaved" />
     </BaseCard>
 
     <BaseCard :title="project.isArchived ? 'Restore' : 'Archive'">
@@ -138,40 +112,6 @@ async function remove(): Promise<void> {
   max-inline-size: 600px;
 }
 
-.field {
-  display: block;
-  margin-block-end: 1rem;
-  color: var(--color-heading);
-  font-size: 0.9rem;
-}
-
-textarea {
-  display: block;
-  inline-size: 100%;
-  margin-block-start: 0.25rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-border-hover);
-  border-radius: var(--radius);
-  background: var(--color-background);
-  color: var(--color-text);
-  font: inherit;
-  resize: vertical;
-}
-
-input[type='color'] {
-  display: block;
-  inline-size: 4rem;
-  block-size: 2.25rem;
-  margin-block-start: 0.25rem;
-  cursor: pointer;
-}
-
-.field-error {
-  margin-block: -0.75rem 1rem;
-  color: var(--color-danger);
-  font-size: 0.85rem;
-}
-
 .text {
   margin-block-end: 1rem;
 }
@@ -184,12 +124,6 @@ button {
   color: var(--color-text);
   font: inherit;
   cursor: pointer;
-}
-
-button.primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
 }
 
 button.danger {

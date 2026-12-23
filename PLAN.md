@@ -1,4 +1,4 @@
-# Daily Task Manager — Build Plan (50 phases + 5 added: 16a–16c, 40b, 48a)
+# Daily Task Manager — Build Plan (50 phases + 6 added: 16a–16c, 40b, 41b, 48a)
 
 We build **one phase at a time**. Each phase: explain the concept → write a little code → run and verify → summarize.
 Tick a box when the phase is done.
@@ -181,7 +181,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   (`project-settings`: edit, archive/restore, delete with a `BaseModal`). The parent `ProjectDetailsPage` loads the
   project once, watches the `id` prop and passes the project to its `<RouterView>`; Settings emits `changed` and the
   parent reloads. Header/tab color with `v-bind()` in CSS (chosen). New `api/tasks.ts` and `utils/dates.ts`.
-  Not in the plan yet: screens to create a project and to create/edit/delete tasks (the API has them).
+- [x] **41b.** (added, user said yes) Create projects; create, edit and delete tasks.
+  One form for create AND edit: `ProjectForm.vue` (New project modal + Settings tab) and `features/tasks/TaskForm.vue`
+  (New/Edit task modal). The form saves by itself and emits `saved`. New `BaseField.vue` (label + error around a
+  textarea/select/color input, `:slotted()` CSS) and an `actions` slot in `DataTable`. Editing a task sends its
+  current `tagIds` back, because PUT replaces everything (choosing tags in the form is not built).
+  Afterwards, at the user's request, all inputs got ONE shape and their own folder `components/inputs/`: `BaseInput`
+  (moved), `BaseTextarea`, generic `BaseSelect`; `BaseField` became their inner frame (a scoped slot gives `control`:
+  id + aria attributes, put on the element with `v-bind="control"`).
 - [ ] **42.** List ↔ Kanban view with a dynamic component.
 - [ ] **43.** Kanban drag & drop.
 - [ ] **44.** Task details tabs with `KeepAlive`.

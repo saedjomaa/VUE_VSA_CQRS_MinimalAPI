@@ -39,9 +39,13 @@ and [PLAN.md](PLAN.md).
   parent page loads the shared data and passes it through `<RouterView :project="..." />`; a tab never loads it again
   and never changes it: it emits `changed` and the parent reloads. Watch the `id` prop (the page is reused for another id).
 - **Dates in the UI:** `formatDate` (UTC moments) and `formatDay` (`DateOnly` days) from `src/utils/dates.ts`.
-- **Forms:** fields use `BaseInput` with `v-model` (help text through its `hint` prop); show server errors with
+- **Forms:** fields use `BaseInput`, `BaseTextarea` or `BaseSelect` (all in `src/components/inputs/`) with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the
-  submit button while sending. Never hard-code an element `id`: use `useId()`.
+  submit button while sending. Never hard-code an element `id`: use `useId()`. `BaseField` is the
+  frame INSIDE those components (label, hint, error, look of the control): pages never use it; a new kind of input is
+  a new `Base*.vue` in that folder, built on `BaseField` and `FieldProps`. Create and edit share ONE `<Name>Form.vue`: an optional prop (the item) means
+  edit; the form calls the API itself and emits `saved`, the parent closes the modal, shows the toast and reloads.
+  A PUT replaces every field, so send back the ones the form does not show (e.g. a task's `tagIds`).
 - **Base components** (`src/components/Base*.vue`): a box/frame is a `BaseCard`, an error message a `BaseAlert`,
   a dialog or confirmation a `BaseModal` (`v-model` + `title`). Modals always go through `BaseModal`, which
   teleports to the single `#modals` container at the end of `App.vue` (`<Teleport defer>`); keep that container
@@ -49,7 +53,7 @@ and [PLAN.md](PLAN.md).
   A component never hides or changes its parent's state itself: it emits an event (`defineEmits`) and the parent
   decides. `BaseInput` does not forward unknown attributes to its `<input>` (the user skipped `inheritAttrs`): add a prop.
 - **Tables:** a list of items is a `DataTable` with typed columns (`DataTableColumn<Item>[]`); change how a cell looks
-  with its scoped slot `#cell-<key>="{ row }"`, never by copying the table. Rows need an `id` (it is the `:key`).
+  with its scoped slot `#cell-<key>="{ row }"`, never by copying the table. Row buttons (Edit, Delete) go in its `#actions="{ row }"` slot. Rows need an `id` (it is the `:key`).
 - **List filters** (search, sort, page...) live in the URL query, never in a second copy of state: parse and check
   them in a `<feature>Filters.ts` file (bad values → defaults, defaults left out of the URL), change them with
   `router.push({ query })`, and load the list in `watch(filters, …, { immediate: true })`. A search box goes

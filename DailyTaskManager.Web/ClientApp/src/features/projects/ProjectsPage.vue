@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import { watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { Guid } from '@/api/types'
 import { projectsApi, type ProjectListItem, type ProjectSort } from '@/api/projects'
 import BaseAlert from '@/components/BaseAlert.vue'
-import BaseInput from '@/components/BaseInput.vue'
+import BaseInput from '@/components/inputs/BaseInput.vue'
+import BaseModal from '@/components/BaseModal.vue'
 import BasePager from '@/components/BasePager.vue'
 import DataTable from '@/components/DataTable.vue'
 import type { DataTableColumn } from '@/components/dataTableColumn'
 import { useApi } from '@/composables/useApi'
 import { formatDate } from '@/utils/dates'
+import { useToast } from '@/plugins/toast'
+import ProjectForm from './ProjectForm.vue'
 import { projectSorts } from './projectFilters'
 import { useProjectFilters } from './useProjectFilters'
 
 const PAGE_SIZE = 10
 
 const route = useRoute()
+const router = useRouter()
+const toast = useToast()
 
 // ---------- The filters (kept in the URL: see useProjectFilters.ts) ----------
 
@@ -57,6 +63,17 @@ watch(list, (result) => {
   }
 })
 
+// ---------- New project ----------
+
+const isCreateOpen = ref(false)
+
+function onCreated(id: Guid): void {
+  isCreateOpen.value = false
+  toast.success('Project created.')
+  // Open the new project's tasks: adding the first task is the usual next step.
+  void router.push({ name: 'project-tasks', params: { id } })
+}
+
 // ---------- The table ----------
 
 // "key" can only be a property of ProjectListItem: a typo like 'nmae' is a TypeScript error.
@@ -69,7 +86,15 @@ const columns: DataTableColumn<ProjectListItem>[] = [
 </script>
 
 <template>
-  <h1 class="title">Projects</h1>
+  <header class="page-header">
+    <h1>Projects</h1>
+    <button type="button" @click="isCreateOpen = true">New project</button>
+  </header>
+
+  <!-- The modal draws its content only while it is open, so the form starts empty every time. -->
+  <BaseModal v-model="isCreateOpen" title="New project">
+    <ProjectForm @saved="onCreated" />
+  </BaseModal>
 
   <div class="filters">
     <BaseInput v-model="searchText" label="Search" type="search" class="search" />
@@ -138,10 +163,27 @@ const columns: DataTableColumn<ProjectListItem>[] = [
 </template>
 
 <style scoped>
-.title {
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-block-end: 1rem;
+}
+
+.page-header h1 {
   color: var(--color-heading);
   font-size: 1.5rem;
+}
+
+.page-header button {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  cursor: pointer;
 }
 
 .filters {

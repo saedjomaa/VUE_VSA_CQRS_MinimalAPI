@@ -267,7 +267,8 @@ ClientApp/src/
 ├── composables/   useApi, usePagination, useDebounce (done), useEventSource
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
-├── components/    base components: BaseCard, BaseInput, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
+├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
+│   └── inputs/    BaseInput, BaseTextarea, BaseSelect; BaseField (their shared frame), fieldProps.ts (shared props)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
 ├── utils/         dates.ts (formatDate for moments, formatDay for calendar days)
 ├── plugins/       toast.ts (done: createToast() plugin + useToast())
