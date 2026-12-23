@@ -9,8 +9,9 @@ export type TaskPriority = 'Low' | 'Medium' | 'High'
 
 // ---------- Requests ----------
 
-/** The part of GetTasksByProjectQuery the app uses today. The API also has filters and sorting. */
+/** The part of GetTasksByProjectQuery the app uses today. The API also has more filters and sorting. */
 export interface TaskListQuery {
+  status?: TaskItemStatus
   page?: number
   pageSize?: number
 }

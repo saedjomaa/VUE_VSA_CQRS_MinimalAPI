@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { toApiError, type ApiError } from '@/api/apiError'
 
 export interface UseApiOptions {
@@ -25,8 +25,10 @@ export function useApi<TArgs extends unknown[], TResult>(
   request: (...args: TArgs) => Promise<TResult>,
   options: UseApiOptions = {},
 ) {
-  // "as Ref<...>": ref<T>() of a generic T can't be typed exactly by Vue, so we tell TypeScript the result.
-  const data = ref<TResult>() as Ref<TResult | undefined>
+  // shallowRef: Vue only watches REPLACING the whole value (data.value = result), not changes inside it. That is
+  // all we need, because every answer replaces the old one, and it is less work for Vue with big lists.
+  // So never change the data from the inside: data.value.items.push(...) would NOT update the screen.
+  const data = shallowRef<TResult>()
   const error = ref<ApiError | null>(null)
   const isLoading = ref(false)
 

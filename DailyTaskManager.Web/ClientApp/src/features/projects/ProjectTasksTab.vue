@@ -1,23 +1,22 @@
 <script setup lang="ts">
-/** /projects/:id/tasks — the project's tasks in a table: create, edit, delete. (Kanban view: phase 42.) */
-import { computed, ref, watch } from 'vue'
+/**
+ * /projects/:id/tasks — the project's tasks, as a list or as a Kanban board (?view=kanban).
+ * The two views only SHOW the tasks; creating, editing and deleting is here, once for both.
+ */
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Guid } from '@/api/types'
 import type { ProjectDetails } from '@/api/projects'
-import { tasksApi, type TaskItemStatus, type TaskListItem } from '@/api/tasks'
+import { tasksApi, type TaskListItem } from '@/api/tasks'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseModal from '@/components/BaseModal.vue'
-import BasePager from '@/components/BasePager.vue'
-import DataTable from '@/components/DataTable.vue'
-import type { DataTableColumn } from '@/components/dataTableColumn'
 import { useApi } from '@/composables/useApi'
 import TaskForm from '@/features/tasks/TaskForm.vue'
+import TaskKanbanView from '@/features/tasks/TaskKanbanView.vue'
+import TaskListView from '@/features/tasks/TaskListView.vue'
 import { useToast } from '@/plugins/toast'
-import { formatDay } from '@/utils/dates'
 
-const PAGE_SIZE = 10
-
-const props = defineProps<{ project: ProjectDetails }>()
+defineProps<{ project: ProjectDetails }>()
 
 // The project's task counts changed: the parent (ProjectDetailsPage) loads the project again.
 const emit = defineEmits<{ changed: [] }>()
@@ -26,45 +25,31 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
-// ---------- The list ----------
+// ---------- List or Kanban ----------
 
-// Like the projects list: the page number lives in the URL (?page=2), and a wrong value becomes 1.
-const page = computed(() => {
-  const value = Number(route.query.page)
-  return Number.isInteger(value) && value >= 1 ? value : 1
-})
+// Name → component. A component is a normal value: it can sit in an object and be chosen at runtime.
+// (A plain object, not a ref: the components themselves never change, only which one we pick.)
+const views = {
+  list: { label: 'List', component: TaskListView },
+  kanban: { label: 'Kanban', component: TaskKanbanView },
+}
+type ViewName = keyof typeof views // 'list' | 'kanban'
 
-function goToPage(newPage: number): void {
-  void router.push({ query: newPage === 1 ? {} : { page: newPage } })
+// The choice lives in the URL, like every filter. Anything but "kanban" is the list.
+const view = computed<ViewName>(() => (route.query.view === 'kanban' ? 'kanban' : 'list'))
+
+function showView(name: ViewName): void {
+  void router.push({ query: name === 'list' ? {} : { view: name } })
 }
 
-const { data: list, error, isLoading, execute } = useApi(tasksApi.listByProject)
+// ---------- After a change ----------
 
-function load(): void {
-  void execute(props.project.id, { page: page.value, pageSize: PAGE_SIZE })
-}
+// The views load their own tasks. A new version number tells the one on screen to load again.
+const version = ref(1)
 
-watch(
-  page,
-  () => {
-    // Leaving for another tab also changes the URL: don't load a list that is closing.
-    if (route.name === 'project-tasks')
-      load()
-  },
-  { immediate: true },
-)
-
-// ?page=9 but there are only 2 pages (or the last task of page 3 was deleted): go to the last one.
-watch(list, (result) => {
-  if (result && result.items.length === 0 && result.totalCount > 0) {
-    void router.replace({ query: { page: Math.ceil(result.totalCount / PAGE_SIZE) } })
-  }
-})
-
-/** After every create, edit or delete. */
 function onChanged(message: string): void {
   toast.success(message)
-  load()
+  version.value++
   emit('changed')
 }
 
@@ -105,67 +90,36 @@ async function confirmDelete(): Promise<void> {
     onChanged('Task deleted.')
   }
 }
-
-// ---------- The table ----------
-
-const columns: DataTableColumn<TaskListItem>[] = [
-  { key: 'title', label: 'Title' },
-  { key: 'status', label: 'Status' },
-  { key: 'priority', label: 'Priority' },
-  { key: 'dueDate', label: 'Due' },
-]
-
-const statusLabels: Record<TaskItemStatus, string> = {
-  Todo: 'To do',
-  InProgress: 'In progress',
-  Done: 'Done',
-}
 </script>
 
 <template>
   <div>
     <div class="toolbar">
+      <div class="view-switch" role="group" aria-label="View">
+        <!-- v-for over an object gives (value, key). aria-pressed: "this button is the active one". -->
+        <button
+          v-for="(option, name) in views"
+          :key="name"
+          type="button"
+          :aria-pressed="view === name"
+          @click="showView(name)"
+        >
+          {{ option.label }}
+        </button>
+      </div>
+
       <button type="button" class="primary" @click="openForm()">New task</button>
     </div>
 
-    <BaseAlert v-if="error">{{ error.detail ?? error.title }}</BaseAlert>
-
-    <p v-if="isLoading && !list" class="muted">Loading…</p>
-
-    <div v-if="list" class="results" :class="{ loading: isLoading }" :aria-busy="isLoading">
-      <DataTable :columns="columns" :rows="list.items">
-        <template #cell-title="{ row }">
-          <RouterLink :to="{ name: 'task-details', params: { id: row.id } }">{{ row.title }}</RouterLink>
-        </template>
-
-        <template #cell-status="{ row }">{{ statusLabels[row.status] }}</template>
-
-        <template #cell-dueDate="{ row }">
-          <time v-if="row.dueDate" :datetime="row.dueDate" :class="{ overdue: row.isOverdue }">
-            {{ formatDay(row.dueDate) }}<template v-if="row.isOverdue"> (overdue)</template>
-          </time>
-          <span v-else class="muted">—</span>
-        </template>
-
-        <!-- aria-label: a screen reader says "Edit Buy milk", not just "Edit" on every row. -->
-        <template #actions="{ row }">
-          <span class="row-actions">
-            <button type="button" :aria-label="`Edit ${row.title}`" @click="openForm(row)">Edit</button>
-            <button type="button" :aria-label="`Delete ${row.title}`" @click="askDelete(row)">Delete</button>
-          </span>
-        </template>
-
-        <template #empty>No tasks yet.</template>
-      </DataTable>
-
-      <BasePager
-        :page="page"
-        :page-size="PAGE_SIZE"
-        :total-count="list.totalCount"
-        item-name="tasks"
-        @change="goToPage"
-      />
-    </div>
+    <!-- A DYNAMIC component: ":is" says WHICH component to draw here. When it changes, Vue removes the old one
+         and creates the new one. The props and events are written once, because both views have the same ones. -->
+    <component
+      :is="views[view].component"
+      :project-id="project.id"
+      :version="version"
+      @edit="openForm"
+      @delete="askDelete"
+    />
 
     <BaseModal v-model="isFormOpen" :title="editedTask ? 'Edit task' : 'New task'">
       <TaskForm :project-id="project.id" :task="editedTask" @saved="onSaved" />
@@ -191,29 +145,14 @@ const statusLabels: Record<TaskItemStatus, string> = {
 <style scoped>
 .toolbar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
   margin-block-end: 1rem;
 }
 
-.results {
-  transition: opacity 0.2s;
-}
-
-.results.loading {
-  opacity: 0.6;
-}
-
-.row-actions {
-  display: inline-flex;
-  gap: 0.5rem;
-}
-
-.overdue {
-  color: var(--color-danger);
-}
-
-.muted {
-  color: var(--color-text-muted);
+.view-switch {
+  display: flex;
+  gap: 0.25rem;
 }
 
 button {
@@ -226,9 +165,9 @@ button {
   cursor: pointer;
 }
 
-.row-actions button {
-  padding: 0.1rem 0.6rem;
-  font-size: 0.85rem;
+.view-switch button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 button.primary {

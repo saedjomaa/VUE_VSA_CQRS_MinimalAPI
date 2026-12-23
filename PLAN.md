@@ -189,7 +189,11 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   Afterwards, at the user's request, all inputs got ONE shape and their own folder `components/inputs/`: `BaseInput`
   (moved), `BaseTextarea`, generic `BaseSelect`; `BaseField` became their inner frame (a scoped slot gives `control`:
   id + aria attributes, put on the element with `v-bind="control"`).
-- [ ] **42.** List ↔ Kanban view with a dynamic component.
+- [x] **42.** List ↔ Kanban view with a dynamic component.
+  `ProjectTasksTab` keeps the create/edit/delete modals and draws `<component :is>`: `TaskListView` (table + pager)
+  or `TaskKanbanView` (three `TaskKanbanColumn`s, each loads its own status, at most 50 cards, total in the header).
+  Both views have the same props (`projectId`, `version`) and events (`edit`, `delete`); `version` + 1 = load again.
+  The choice is in the URL (`?view=kanban`). `useApi` now keeps its data in a `shallowRef` (chosen).
 - [ ] **43.** Kanban drag & drop.
 - [ ] **44.** Task details tabs with `KeepAlive`.
 - [ ] **45.** Comments + attachments (FormData upload).
@@ -213,7 +217,7 @@ you decide: apply it or skip it.
 |---|---|
 | Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, ~~`onWatcherCleanup()` (40b)~~ ✅ applied, ~~`<Teleport defer>` (38)~~ ✅ applied |
 | Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
-| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
+| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, ~~`shallowRef` (42)~~ ✅ applied, `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, ~~`v-bind()` in CSS (41)~~ ✅ applied |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

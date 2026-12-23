@@ -28,7 +28,8 @@ and [PLAN.md](PLAN.md).
 - **API calls (Vue):** only through the axios instance in `src/api/http.ts`, via a typed module
   `src/api/<feature>.ts` (hand-written interfaces matching the C# records). Components never call axios or
   `fetch` directly (exception: the SSE stream, phase 47) and check `ApiError.code`, never error texts.
-  Use `useApi()` for loading/error state.
+  Use `useApi()` for loading/error state. Its `data` is a `shallowRef`: replace the whole value, never change it from
+  the inside (`data.value.items.push(...)` would not update the screen).
 - **Sessions:** the access token lives only in the Pinia `auth` store (memory); never put a token in
   localStorage, sessionStorage or a URL. The refresh token is only the HttpOnly cookie, written by endpoints through
   `RefreshTokenCookie`; never return it in a JSON body. Components read store state with `storeToRefs()`.
@@ -38,6 +39,8 @@ and [PLAN.md](PLAN.md).
 - **Tabs / nested routes:** tabs with an address are child routes (`children`), files named `<Name>Tab.vue`. The
   parent page loads the shared data and passes it through `<RouterView :project="..." />`; a tab never loads it again
   and never changes it: it emits `changed` and the parent reloads. Watch the `id` prop (the page is reused for another id).
+- **Views of the same data** (list/board): components with the SAME props and events, swapped with `<component :is>`;
+  the choice is in the URL. A view loads its own data and reloads when its `version` prop changes; modals stay in the parent.
 - **Dates in the UI:** `formatDate` (UTC moments) and `formatDay` (`DateOnly` days) from `src/utils/dates.ts`.
 - **Forms:** fields use `BaseInput`, `BaseTextarea` or `BaseSelect` (all in `src/components/inputs/`) with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the
