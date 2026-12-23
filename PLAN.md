@@ -175,7 +175,13 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   moves to the last page. `usePagination` only calculates (pageCount, hasPrevious/Next, firstItem/lastItem).
   Checked: typing "web" = one request, Back/Forward restore the list and the box, leaving within 300 ms sends nothing.
   Afterwards the page was split at the user's request: URL + search logic → `useProjectFilters.ts`, pager → `BasePager.vue`.
-- [ ] **41.** Project details with nested routes.
+- [x] **41.** Project details with nested routes.
+  `/projects/:id` has three child routes (tabs; the user chose all three): Overview (path `''`, name
+  `project-details`), Tasks (`project-tasks`, a `DataTable` + `BasePager`, page in the URL) and Settings
+  (`project-settings`: edit, archive/restore, delete with a `BaseModal`). The parent `ProjectDetailsPage` loads the
+  project once, watches the `id` prop and passes the project to its `<RouterView>`; Settings emits `changed` and the
+  parent reloads. Header/tab color with `v-bind()` in CSS (chosen). New `api/tasks.ts` and `utils/dates.ts`.
+  Not in the plan yet: screens to create a project and to create/edit/delete tasks (the API has them).
 - [ ] **42.** List ↔ Kanban view with a dynamic component.
 - [ ] **43.** Kanban drag & drop.
 - [ ] **44.** Task details tabs with `KeepAlive`.
@@ -201,6 +207,6 @@ you decide: apply it or skip it.
 | Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, ~~`onWatcherCleanup()` (40b)~~ ✅ applied, ~~`<Teleport defer>` (38)~~ ✅ applied |
 | Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
 | Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, `shallowRef` (42), `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
-| CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, `v-bind()` in CSS (41) |
+| CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, ~~`v-bind()` in CSS (41)~~ ✅ applied |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

@@ -269,6 +269,7 @@ ClientApp/src/
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
 ├── components/    base components: BaseCard, BaseInput, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
+├── utils/         dates.ts (formatDate for moments, formatDay for calendar days)
 ├── plugins/       toast.ts (done: createToast() plugin + useToast())
 └── directives/    focus.ts (v-focus, done), v-click-outside
 ```

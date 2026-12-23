@@ -8,6 +8,7 @@ import BasePager from '@/components/BasePager.vue'
 import DataTable from '@/components/DataTable.vue'
 import type { DataTableColumn } from '@/components/dataTableColumn'
 import { useApi } from '@/composables/useApi'
+import { formatDate } from '@/utils/dates'
 import { projectSorts } from './projectFilters'
 import { useProjectFilters } from './useProjectFilters'
 
@@ -65,11 +66,6 @@ const columns: DataTableColumn<ProjectListItem>[] = [
   { key: 'taskCount', label: 'Tasks', align: 'end' },
   { key: 'createdAtUtc', label: 'Created' },
 ]
-
-/** "2026-12-09T00:15:36Z" → "Dec 9, 2026", in the user's time zone. */
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('en', { dateStyle: 'medium' })
-}
 </script>
 
 <template>

@@ -35,6 +35,10 @@ and [PLAN.md](PLAN.md).
 - **Routes & pages:** a page is `src/features/<feature>/<Name>Page.vue`, registered lazily with a `name` in
   `src/router/index.ts`. Pages need a login unless `meta: { public: true }`; navigate by route name, never by
   hard-coded paths; use `safeRedirect()` for any redirect taken from the URL.
+- **Tabs / nested routes:** tabs with an address are child routes (`children`), files named `<Name>Tab.vue`. The
+  parent page loads the shared data and passes it through `<RouterView :project="..." />`; a tab never loads it again
+  and never changes it: it emits `changed` and the parent reloads. Watch the `id` prop (the page is reused for another id).
+- **Dates in the UI:** `formatDate` (UTC moments) and `formatDay` (`DateOnly` days) from `src/utils/dates.ts`.
 - **Forms:** fields use `BaseInput` with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the
   submit button while sending. Never hard-code an element `id`: use `useId()`.

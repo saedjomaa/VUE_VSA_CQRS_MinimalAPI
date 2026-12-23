@@ -50,9 +50,29 @@ const router = createRouter({
       // ":id" is a route parameter: /projects/01a2... → id = "01a2...".
       // props: true passes it to the page as a prop (defineProps<{ id: string }>()).
       path: '/projects/:id',
-      name: 'project-details',
       component: () => import('@/features/projects/ProjectDetailsPage.vue'),
       props: true,
+      // NESTED routes: ProjectDetailsPage draws the project's header and tabs, and has its own <RouterView />;
+      // the child that matches the rest of the address is shown there. Changing tabs keeps the parent alive.
+      // A child path has no "/" in front: 'tasks' is added to the parent's → /projects/:id/tasks.
+      // The parent has no name: its default child (path '') is what "project-details" opens.
+      children: [
+        {
+          path: '',
+          name: 'project-details',
+          component: () => import('@/features/projects/ProjectOverviewTab.vue'),
+        },
+        {
+          path: 'tasks',
+          name: 'project-tasks',
+          component: () => import('@/features/projects/ProjectTasksTab.vue'),
+        },
+        {
+          path: 'settings',
+          name: 'project-settings',
+          component: () => import('@/features/projects/ProjectSettingsTab.vue'),
+        },
+      ],
     },
     {
       path: '/tasks/:id',

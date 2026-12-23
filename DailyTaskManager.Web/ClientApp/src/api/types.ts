@@ -10,6 +10,9 @@ export type Guid = string
  *  Convert with new Date(value) only where it is shown. */
 export type IsoDateString = string
 
+/** A C# DateOnly travels as a calendar day without a time: "2026-12-31". Show it with formatDay (utils/dates.ts). */
+export type IsoDayString = string
+
 /** Matches PagedResponse<T> in Common/Paging. */
 export interface PagedResponse<T> {
   items: T[]
