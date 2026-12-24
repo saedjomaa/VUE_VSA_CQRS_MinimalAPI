@@ -1,7 +1,7 @@
-# Daily Task Manager — Build Plan (50 phases + 6 added: 16a–16c, 40b, 41b, 48a)
+# Daily Task Manager — Build Plan (48 phases + 6 added: 16a–16c, 40b, 41b, 48a)
 
 We build **one phase at a time**. Each phase: explain the concept → write a little code → run and verify → summarize.
-Tick a box when the phase is done.
+Tick a box when the phase is done. The number 43 is not used.
 
 See also: [README.md](README.md) · [REQUIREMENTS.md](REQUIREMENTS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [AGENTS.md](AGENTS.md)
 
@@ -117,6 +117,7 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   User's choices: **axios** (1.22.0) and **hand-written types**. Modules so far: `server`, `auth`, `projects`;
   the others (tasks, tags, comments, attachments, dashboard) are added in the phase that first uses them.
   `components/ApiCheck.vue` on the home page is a TEMPORARY demo (a call that works + a 401), removed later.
+  Later, `useApi` got a `shallowRef` for its data (optional concept, chosen): only replacing the whole value updates the screen.
 - [x] **33.** Pinia `auth` store.
   **Plan change chosen by the user:** "access token in memory + refresh token in an HttpOnly cookie" (instead of
   keeping the JWT in localStorage). Backend: `RefreshToken` entity + migration `AddRefreshTokens`,
@@ -189,12 +190,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   Afterwards, at the user's request, all inputs got ONE shape and their own folder `components/inputs/`: `BaseInput`
   (moved), `BaseTextarea`, generic `BaseSelect`; `BaseField` became their inner frame (a scoped slot gives `control`:
   id + aria attributes, put on the element with `v-bind="control"`).
+  Each row of the tasks table has a status list (chosen): a new choice is saved at once with
+  `PATCH /api/tasks/{id}/status`; on an error the old status comes back, with an error toast.
 - [x] **42.** List ↔ Kanban view with a dynamic component.
-  `ProjectTasksTab` keeps the create/edit/delete modals and draws `<component :is>`: `TaskListView` (table + pager)
-  or `TaskKanbanView` (three `TaskKanbanColumn`s, each loads its own status, at most 50 cards, total in the header).
-  Both views have the same props (`projectId`, `version`) and events (`edit`, `delete`); `version` + 1 = load again.
-  The choice is in the URL (`?view=kanban`). `useApi` now keeps its data in a `shallowRef` (chosen).
-- [ ] **43.** Kanban drag & drop.
+  `ProjectTasksTab` loads the tasks and draws `<component :is>`: `TaskListView` (the table) or `TaskKanbanView` (three
+  columns). The board has no drag & drop; its cards have Edit and Delete (chosen), and the status changes only in the
+  table. Both get the same `tasks` prop and send `edit`/`delete`; the modals are in the tab, once.
+  The choice is in the URL (`?view=kanban`). The board shows at most 50 tasks (the API's limit for one answer) and
+  says so when there are more.
 - [ ] **44.** Task details tabs with `KeepAlive`.
 - [ ] **45.** Comments + attachments (FormData upload).
 - [ ] **46.** Dashboard with `Suspense` + async components.
@@ -216,8 +219,8 @@ you decide: apply it or skip it.
 | Group | Concept (phase) |
 |---|---|
 | Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, ~~`onWatcherCleanup()` (40b)~~ ✅ applied, ~~`<Teleport defer>` (38)~~ ✅ applied |
-| Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-memo` (43), `v-once` (37) ✗ skipped |
-| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, ~~`shallowRef` (42)~~ ✅ applied, `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
+| Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-once` (37) ✗ skipped |
+| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, ~~`shallowRef` (32)~~ ✅ applied, `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, ~~`v-bind()` in CSS (41)~~ ✅ applied |
 | Router | `onBeforeRouteLeave` (44) |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

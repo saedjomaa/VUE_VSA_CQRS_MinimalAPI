@@ -11,7 +11,6 @@ export type TaskPriority = 'Low' | 'Medium' | 'High'
 
 /** The part of GetTasksByProjectQuery the app uses today. The API also has more filters and sorting. */
 export interface TaskListQuery {
-  status?: TaskItemStatus
   page?: number
   pageSize?: number
 }
@@ -82,6 +81,11 @@ export const tasksApi = {
   /** PUT /api/tasks/{id} → 204. Replaces every field of TaskInput. Errors: 400, 404. */
   async update(id: Guid, input: TaskInput): Promise<void> {
     await http.put(`/tasks/${id}`, input)
+  },
+
+  /** PATCH /api/tasks/{id}/status → 204. Changes only the status. Errors: 400, 404. */
+  async changeStatus(id: Guid, status: TaskItemStatus): Promise<void> {
+    await http.patch(`/tasks/${id}/status`, { status })
   },
 
   /** DELETE /api/tasks/{id} → 204. Deletes its comments and attachments too. Error: 404. */

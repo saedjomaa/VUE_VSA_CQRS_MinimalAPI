@@ -46,9 +46,9 @@ Vue 3.5 frontend **inside the same project**. The frontend should exercise almos
 ### Tasks
 - Create, edit and delete a task inside a project (title, description, priority, due date, tags).
 - Task status: **Todo → In Progress → Done**.
-- Change status by drag & drop on a Kanban board.
+- Change the status of a task.
 - Filter tasks by status, priority, tag and due date.
-- Switch between List view and Kanban view.
+- Switch between a list and a Kanban view (cards with Edit and Delete, no drag & drop).
 
 ### Tags
 - Create and delete tags; attach tags to tasks.

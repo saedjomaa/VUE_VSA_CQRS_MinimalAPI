@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * One form to create a task (only projectId) or to edit one (with task). Same idea as ProjectForm.vue.
- * The status is not here: it changes with its own API call (the Kanban board, phase 43).
+ * The status is not here: it changes with its own API call (PATCH /api/tasks/{id}/status).
  */
 import { reactive } from 'vue'
 import type { Guid } from '@/api/types'

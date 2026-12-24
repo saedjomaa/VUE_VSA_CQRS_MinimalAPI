@@ -3,11 +3,11 @@
 A learning **template project**: an ASP.NET Core **Minimal API** built with **Vertical Slice Architecture** and
 **CQRS**, with a **Vue 3.5** single-page app living **inside the same web project**.
 
-The app manages daily work: projects, tasks on a Kanban board, tags, comments, attachments, a dashboard and
+The app manages daily work: projects, tasks (as a list or a Kanban view), tags, comments, attachments, a dashboard and
 live notifications. The frontend is designed to use almost every Vue feature.
 
 > 🚧 **Work in progress.** The project is built step by step, one small phase at a time.
-> See [PLAN.md](PLAN.md) for the 50 phases and which ones are done.
+> See [PLAN.md](PLAN.md) for the phases and which ones are done.
 
 ---
 
@@ -148,7 +148,7 @@ dotnet test
 
 | File | Contents |
 |---|---|
-| [PLAN.md](PLAN.md) | The 50 build phases and their progress |
+| [PLAN.md](PLAN.md) | The build phases and their progress |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Decisions, functional and non-functional requirements, out of scope |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture in depth: slices, CQRS, errors, data, auth, frontend |
 | [AGENTS.md](AGENTS.md) | Instructions for AI coding assistants working on this project |

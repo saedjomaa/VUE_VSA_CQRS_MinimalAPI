@@ -2,7 +2,7 @@ using DailyTaskManager.Web.Domain;
 
 namespace DailyTaskManager.Web.Features.Tasks.GetTasksByProject;
 
-/// <summary>One task in the list: everything a Kanban card or a table row needs, counts instead of the full lists.</summary>
+/// <summary>One task in the list: everything a table row needs, counts instead of the full lists.</summary>
 public sealed record GetTasksByProjectResponse(
     Guid Id,
     string Title,

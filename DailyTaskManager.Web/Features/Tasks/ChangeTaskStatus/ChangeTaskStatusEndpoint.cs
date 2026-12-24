@@ -5,7 +5,7 @@ using DailyTaskManager.Web.Common.Results;
 namespace DailyTaskManager.Web.Features.Tasks.ChangeTaskStatus;
 
 /// <summary>
-/// Slice: PATCH /api/tasks/{id}/status — the Kanban drag &amp; drop.
+/// Slice: PATCH /api/tasks/{id}/status — change the status of a task.
 /// PATCH = change PART of a resource (only the status), unlike PUT which replaces all of it.
 /// </summary>
 public sealed class ChangeTaskStatusEndpoint : IEndpoint

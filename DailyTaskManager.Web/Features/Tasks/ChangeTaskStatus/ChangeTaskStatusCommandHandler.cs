@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace DailyTaskManager.Web.Features.Tasks.ChangeTaskStatus;
 
 /// <summary>
-/// Moves a task to another Kanban column. Its own slice (not part of UpdateTask) because it is the most
-/// frequent change — one drag &amp; drop — and it has its own rule: CompletedAtUtc follows the Done status.
+/// Changes only the status of a task. Its own slice (not part of UpdateTask) because it is the most
+/// frequent change and it has its own rule: CompletedAtUtc follows the Done status.
 /// </summary>
 public sealed class ChangeTaskStatusCommandHandler(
     AppDbContext db,

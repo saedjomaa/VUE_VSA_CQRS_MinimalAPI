@@ -179,7 +179,7 @@ Style (same as the Carter template):
 | `AspNetRoles` · `AspNetUserRoles` | roles (unique `RoleNameIndex`) and the user ↔ role join table, key (`UserId`, `RoleId`); added by migration `AddRoles` |
 | `AspNetUserClaims` · `AspNetRoleClaims` · `AspNetUserLogins` · `AspNetUserTokens` | Identity's other tables (`AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>`); unused for now |
 | `Projects` | FK `OwnerId` → AspNetUsers (cascade); `Project.Tasks` → Tasks (cascade) |
-| `Tasks` | enums stored as numbers; index (`ProjectId`, `Status`) for the Kanban board |
+| `Tasks` | enums stored as numbers; index (`ProjectId`, `Status`) for listing a project's tasks, also by status |
 | `TaskItemTags` | join table of the many-to-many, columns (`TaskItemId`, `TagId`), no C# class |
 | `Tags` | FK `OwnerId` → AspNetUsers (cascade); unique (`OwnerId`, `Name`) |
 | `Comments` | FK `TaskItemId` (cascade), FK `AuthorId` → AspNetUsers (**restrict**); index (`TaskItemId`, `CreatedAtUtc`) |
@@ -270,7 +270,7 @@ ClientApp/src/
 ├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
 │   └── inputs/    BaseInput, BaseTextarea, BaseSelect; BaseField (their shared frame), fieldProps.ts (shared props)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
-├── utils/         dates.ts (formatDate for moments, formatDay for calendar days)
+├── utils/         dates.ts (formatDate for moments; formatDay for calendar days)
 ├── plugins/       toast.ts (done: createToast() plugin + useToast())
 └── directives/    focus.ts (v-focus, done), v-click-outside
 ```
@@ -285,6 +285,18 @@ The frontend mirrors the backend: it is organized **by feature** too.
 - The guard only shapes the UI; the API's 401/403/404 remain the real protection.
 - `App.vue` watches `isAuthenticated`: if the session ends while the user stays on a protected page, it goes to login.
 - Route params reach pages as props (`props: true` + `defineProps<{ id: string }>()`).
+
+### The Tasks tab: two views of the same data
+```
+ProjectTasksTab ── :tasks ──► <component :is>  =  TaskListView (table)  or  TaskKanbanView (three columns)
+  loads the tasks   ◄── edit, delete ──┘
+  form + delete modals
+```
+- The tab loads the tasks and owns the modals (`TaskForm`, "Delete task?"); a view only draws the tasks and emits
+  what the user wants. After a change the tab loads again, and the new `tasks` reach the view on screen.
+- The choice is in the URL (`?view=kanban`). The list has pages of 10; the board shows the first 50 tasks.
+- The status changes only in the table: `TaskListView` calls `PATCH /api/tasks/{id}/status` and emits
+  `statusChanged`. The board has no drag & drop.
 
 ### Calling the API
 ```

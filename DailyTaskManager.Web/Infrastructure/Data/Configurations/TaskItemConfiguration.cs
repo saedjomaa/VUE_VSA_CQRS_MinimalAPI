@@ -18,7 +18,7 @@ internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         builder.Property(task => task.Status).IsRequired();
         builder.Property(task => task.Priority).IsRequired();
 
-        // The Kanban board loads "all tasks of a project, by status": this index makes that fast.
+        // Loading the tasks of a project, also filtered by status, is common: this index makes that fast.
         builder.HasIndex(task => new { task.ProjectId, task.Status });
 
         // TaskItem * ── * Tag. A many-to-many needs a join table: "TaskItemTags" (TaskItemId, TagId).

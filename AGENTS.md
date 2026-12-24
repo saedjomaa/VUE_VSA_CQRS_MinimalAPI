@@ -39,8 +39,9 @@ and [PLAN.md](PLAN.md).
 - **Tabs / nested routes:** tabs with an address are child routes (`children`), files named `<Name>Tab.vue`. The
   parent page loads the shared data and passes it through `<RouterView :project="..." />`; a tab never loads it again
   and never changes it: it emits `changed` and the parent reloads. Watch the `id` prop (the page is reused for another id).
-- **Views of the same data** (list/board): components with the SAME props and events, swapped with `<component :is>`;
-  the choice is in the URL. A view loads its own data and reloads when its `version` prop changes; modals stay in the parent.
+- **Views of the same data** (list/board): swapped with `<component :is>`, the choice is in the URL. The parent loads the
+  data and gives every view the same props; the views send `edit`/`delete` and the modals stay in the parent, once. The board
+  (`TaskKanbanView`) has no drag & drop and does not change the status.
 - **Dates in the UI:** `formatDate` (UTC moments) and `formatDay` (`DateOnly` days) from `src/utils/dates.ts`.
 - **Forms:** fields use `BaseInput`, `BaseTextarea` or `BaseSelect` (all in `src/components/inputs/`) with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the

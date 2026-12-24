@@ -1,34 +1,42 @@
 <script setup lang="ts">
-/**
- * A project's tasks as a Kanban board: one column per status. Same props and events as TaskListView.
- * (Moving a card to another column comes in phase 43.)
- */
-import type { Guid } from '@/api/types'
+/** The tasks as a board: one column per status, with Edit and Delete on each card. No drag & drop. */
 import type { TaskListItem } from '@/api/tasks'
-import TaskKanbanColumn from './TaskKanbanColumn.vue'
-import { taskStatuses } from './taskStatus'
+import { taskStatusLabels } from './taskStatus'
 
-defineProps<{
-  projectId: Guid
-  /** Goes up by 1 after every create, edit or delete: time to load again. */
-  version: number
+defineProps<{ tasks: TaskListItem[] }>()
+
+// Only says what the user wants. The parent (ProjectTasksTab) has the form and the "Delete task?" question.
+const emit = defineEmits<{
+  edit: [task: TaskListItem]
+  delete: [task: TaskListItem]
 }>()
-
-const emit = defineEmits<{ edit: [task: TaskListItem]; delete: [task: TaskListItem] }>()
 </script>
 
 <template>
   <div class="board">
-    <!-- Events don't travel up by themselves through several components: the board passes them on. -->
-    <TaskKanbanColumn
-      v-for="status in taskStatuses"
-      :key="status"
-      :project-id="projectId"
-      :status="status"
-      :version="version"
-      @edit="emit('edit', $event)"
-      @delete="emit('delete', $event)"
-    />
+    <!-- v-for over an object gives (value, key): ('To do', 'Todo'), ('In progress', 'InProgress')... -->
+    <section v-for="(label, status) in taskStatusLabels" :key="status" class="column">
+      <h2>{{ label }}</h2>
+      <ul>
+        <!-- filter = Where in LINQ: each column takes only its own tasks. -->
+        <li v-for="task in tasks.filter((item) => item.status === status)" :key="task.id">
+          {{ task.title }}
+          <!-- aria-label: a screen reader says "Edit Buy milk", not just "Edit" on every card. -->
+          <span class="card-actions">
+            <button type="button" :aria-label="`Edit ${task.title}`" @click="emit('edit', task)">
+              Edit
+            </button>
+            <button
+              type="button"
+              :aria-label="`Delete ${task.title}`"
+              @click="emit('delete', task)"
+            >
+              Delete
+            </button>
+          </span>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>
 
@@ -36,9 +44,52 @@ const emit = defineEmits<{ edit: [task: TaskListItem]; delete: [task: TaskListIt
 /* Three equal columns; on a narrow screen the board scrolls sideways instead of squeezing them. */
 .board {
   display: grid;
-  grid-template-columns: repeat(3, minmax(240px, 1fr));
-  align-items: start;
+  grid-template-columns: repeat(3, minmax(12rem, 1fr));
   gap: 1rem;
   overflow-x: auto;
+}
+
+.column {
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+h2 {
+  margin-block-end: 0.75rem;
+  font-size: 1rem;
+}
+
+ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: var(--color-background);
+  overflow-wrap: anywhere;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+button {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 </style>

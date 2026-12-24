@@ -1,6 +1,6 @@
 namespace DailyTaskManager.Web.Domain;
 
-/// <summary>The column a task sits in on the Kanban board.</summary>
+/// <summary>How far a task is: not started, being worked on, or finished.</summary>
 public enum TaskItemStatus
 {
     Todo = 0,

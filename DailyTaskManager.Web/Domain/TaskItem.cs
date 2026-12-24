@@ -69,7 +69,7 @@ public sealed class TaskItem
         DueDate = dueDate;
     }
 
-    /// <summary>Moves the task to another Kanban column. Keeps CompletedAtUtc in step with the status.</summary>
+    /// <summary>Changes the status. Keeps CompletedAtUtc in step with the status.</summary>
     public void ChangeStatus(TaskItemStatus status, DateTime nowUtc)
     {
         if (status == Status)

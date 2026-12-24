@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** A task's due date, red when it is overdue. Used by the list and by the Kanban cards. */
+/** A task's due date, red when it is overdue. */
 import type { TaskListItem } from '@/api/tasks'
 import { formatDay } from '@/utils/dates'
 
