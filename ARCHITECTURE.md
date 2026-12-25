@@ -269,8 +269,8 @@ ClientApp/src/
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
 ├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
 │   └── inputs/    BaseInput, BaseTextarea, BaseSelect; BaseField (their shared frame), fieldProps.ts (shared props)
-├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, admin, errors
-├── utils/         dates.ts (formatDate for moments; formatDay for calendar days)
+├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, admin, errors
+├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days)
 ├── plugins/       toast.ts (done: createToast() plugin + useToast())
 └── directives/    focus.ts (v-focus, done), v-click-outside
 ```
@@ -299,9 +299,11 @@ ProjectTasksTab ── :tasks ──► <component :is>  =  TaskListView (table)
   `statusChanged`. The board has no drag & drop.
 
 ### The task page: tabs in memory
-- `TaskDetailsPage` (`/tasks/:id`) loads the task and shows `TaskInfo` or `TaskForm` (`?tab=edit`) inside `<KeepAlive>`:
+- `TaskDetailsPage` (`/tasks/:id`) loads the task and shows `TaskInfo`, `TaskForm` (`?tab=edit`) or `TaskComments` (`?tab=comments`) inside `<KeepAlive>`:
   the hidden tab leaves the screen but stays in memory, with everything typed in it.
-- `TaskForm` emits `unsavedChange`; the page's `onBeforeRouteLeave` guard returns a promise that the "Leave without
+- `TaskComments` loads its own list in `onActivated`: that hook runs every time the tab is shown, `onMounted` only once.
+  Its page number is a plain `ref`, because `KeepAlive` remembers it.
+- `TaskForm` and `TaskComments` emit `unsavedChange`; the page's `onBeforeRouteLeave` guard returns a promise that the "Leave without
   saving?" modal answers. The guard is in the page, not in the form: Vue Router switches off the guards of a hidden
   `KeepAlive` component. A logged-out user is never stopped.
 

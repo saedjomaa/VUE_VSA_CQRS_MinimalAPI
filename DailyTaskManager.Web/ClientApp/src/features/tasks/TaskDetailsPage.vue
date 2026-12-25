@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /**
- * /tasks/:id — one task with two tabs: Details and Edit (?tab=edit).
+ * /tasks/:id — one task with three tabs: Details, Edit (?tab=edit) and Comments (?tab=comments).
  * <KeepAlive> keeps a hidden tab in memory, so a half-written edit survives a look at Details.
  * onBeforeRouteLeave asks before the whole page is left with unsaved text.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { tasksApi } from '@/api/tasks'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import { useApi } from '@/composables/useApi'
+import TaskComments from '@/features/comments/TaskComments.vue'
 import { useToast } from '@/plugins/toast'
 import { useAuthStore } from '@/stores/auth'
 import TaskForm from './TaskForm.vue'
@@ -38,11 +39,14 @@ watch(
 
 // ---------- Tabs ----------
 
-const tabs = { details: 'Details', edit: 'Edit' }
-type TabName = keyof typeof tabs // 'details' | 'edit'
+const tabs = { details: 'Details', edit: 'Edit', comments: 'Comments' }
+type TabName = keyof typeof tabs // 'details' | 'edit' | 'comments'
 
-// The choice lives in the URL. Anything but "edit" is Details.
-const tab = computed<TabName>(() => (route.query.tab === 'edit' ? 'edit' : 'details'))
+// The choice lives in the URL. Any other value is Details.
+const tab = computed<TabName>(() => {
+  const value = route.query.tab
+  return value === 'edit' || value === 'comments' ? value : 'details'
+})
 
 function showTab(name: TabName): void {
   void router.push({ query: name === 'details' ? {} : { tab: name } })
@@ -50,10 +54,11 @@ function showTab(name: TabName): void {
 
 // ---------- Edit ----------
 
-const hasUnsaved = ref(false) // the form tells us
+// Which tabs have text that is not saved. The tabs tell us, with unsavedChange.
+const unsaved = reactive({ edit: false, comment: false })
 
 function onSaved(): void {
-  hasUnsaved.value = false
+  unsaved.edit = false
   toast.success('Task saved.')
   void execute(props.id)
   showTab('details')
@@ -68,7 +73,8 @@ let answer: (leave: boolean) => void = () => {}
 // switches the guard off while a KeepAlive component is hidden, and the text can be lost from Details too.
 onBeforeRouteLeave(() => {
   // A logged-out user must reach the login page, whatever is in the form.
-  if (!hasUnsaved.value || !auth.isAuthenticated) return true
+  const hasUnsaved = unsaved.edit || unsaved.comment
+  if (!hasUnsaved || !auth.isAuthenticated) return true
 
   isLeaveOpen.value = true
   // The router waits for this promise: true = leave, false = stay. The modal below gives the answer.
@@ -122,17 +128,18 @@ watch(isLeaveOpen, (isOpen) => {
     <KeepAlive>
       <TaskInfo v-if="tab === 'details'" :task="task" />
       <TaskForm
-        v-else
+        v-else-if="tab === 'edit'"
         :project-id="task.projectId"
         :task="task"
         @saved="onSaved"
-        @unsaved-change="hasUnsaved = $event"
+        @unsaved-change="unsaved.edit = $event"
       />
+      <TaskComments v-else :task-id="task.id" @unsaved-change="unsaved.comment = $event" />
     </KeepAlive>
   </template>
 
   <BaseModal v-model="isLeaveOpen" title="Leave without saving?">
-    <p>Your changes to this task are not saved.</p>
+    <p>You wrote something on this page that is not saved.</p>
     <template #footer>
       <button type="button" class="plain" @click="isLeaveOpen = false">Stay</button>
       <button type="button" class="danger" @click="leave">Leave</button>

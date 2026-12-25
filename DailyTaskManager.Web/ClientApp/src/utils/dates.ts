@@ -5,6 +5,11 @@ export function formatDate(value: IsoDateString): string {
   return new Date(value).toLocaleDateString('en', { dateStyle: 'medium' })
 }
 
+/** The same with the time: "Dec 9, 2026, 3:15 AM". */
+export function formatDateTime(value: IsoDateString): string {
+  return new Date(value).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
 /**
  * A calendar day (C# DateOnly): "2026-12-31" → "Dec 31, 2026", the same day for everyone.
  * JavaScript reads "2026-12-31" as midnight UTC, which is still Dec 30 in America. So we show it in UTC too.

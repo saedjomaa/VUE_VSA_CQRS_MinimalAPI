@@ -1,4 +1,4 @@
-# Daily Task Manager — Build Plan (48 phases + 7 added: 16a–16c, 40b, 41b, 44b, 48a)
+# Daily Task Manager — Build Plan (48 phases + 8 added: 16a–16c, 40b, 41b, 44b, 45b, 48a)
 
 We build **one phase at a time**. Each phase: explain the concept → write a little code → run and verify → summarize.
 Tick a box when the phase is done. The number 43 is not used.
@@ -209,7 +209,13 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   table and on the Kanban cards (all three chosen). The Tags page (chosen) lists the tags with their task count, adds
   one (`TagForm`: name + color; a taken name → the server's 409 message) and deletes one after a `BaseModal` question.
   Changed tags count as unsaved (`unsavedChange`); the same tags in another order do not.
-- [ ] **45.** Comments + attachments (FormData upload).
+- [x] **45a.** Comments. *(Phase 45 split in two by the user.)* *Concept: `onActivated`.*
+  A third tab on the task page (chosen), `?tab=comments`, inside the same `<KeepAlive>`: `TaskComments` lists the
+  comments (oldest first, 10 per page), adds one and deletes one after a `BaseModal` question (button only when the
+  server says `canDelete`). `onActivated` loads them again every time the tab is shown. A half-written comment also
+  counts as unsaved when the page is left. New `api/comments.ts` and `formatDateTime`. No backend change.
+- [ ] **45b.** Attachments (FormData upload), as a tab too. *(To ask at the start: also delete a file? The API has no
+  slice for it yet. A progress bar while uploading?)*
 - [ ] **46.** Dashboard with `Suspense` + async components.
 - [ ] **47.** Live notifications with `useEventSource` + lifecycle hooks. *(Decided in phase 28: read the stream with
   `fetch` + the bearer header, parse the `event:`/`data:` blocks and reconnect ourselves; no `EventSource`.)*
