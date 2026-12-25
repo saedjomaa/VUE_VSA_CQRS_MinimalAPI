@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * /tasks/:id — one task with three tabs: Details, Edit (?tab=edit) and Comments (?tab=comments).
+ * /tasks/:id — one task with tabs: Details, and ?tab=edit, comments or attachments.
  * <KeepAlive> keeps a hidden tab in memory, so a half-written edit survives a look at Details.
  * onBeforeRouteLeave asks before the whole page is left with unsaved text.
  */
@@ -10,6 +10,7 @@ import { tasksApi } from '@/api/tasks'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import { useApi } from '@/composables/useApi'
+import TaskAttachments from '@/features/attachments/TaskAttachments.vue'
 import TaskComments from '@/features/comments/TaskComments.vue'
 import { useToast } from '@/plugins/toast'
 import { useAuthStore } from '@/stores/auth'
@@ -39,13 +40,18 @@ watch(
 
 // ---------- Tabs ----------
 
-const tabs = { details: 'Details', edit: 'Edit', comments: 'Comments' }
-type TabName = keyof typeof tabs // 'details' | 'edit' | 'comments'
+const tabs = {
+  details: 'Details',
+  edit: 'Edit',
+  comments: 'Comments',
+  attachments: 'Attachments',
+}
+type TabName = keyof typeof tabs // 'details' | 'edit' | 'comments' | 'attachments'
 
 // The choice lives in the URL. Any other value is Details.
 const tab = computed<TabName>(() => {
   const value = route.query.tab
-  return value === 'edit' || value === 'comments' ? value : 'details'
+  return value === 'edit' || value === 'comments' || value === 'attachments' ? value : 'details'
 })
 
 function showTab(name: TabName): void {
@@ -134,7 +140,12 @@ watch(isLeaveOpen, (isOpen) => {
         @saved="onSaved"
         @unsaved-change="unsaved.edit = $event"
       />
-      <TaskComments v-else :task-id="task.id" @unsaved-change="unsaved.comment = $event" />
+      <TaskComments
+        v-else-if="tab === 'comments'"
+        :task-id="task.id"
+        @unsaved-change="unsaved.comment = $event"
+      />
+      <TaskAttachments v-else :task-id="task.id" />
     </KeepAlive>
   </template>
 
