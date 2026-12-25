@@ -3,7 +3,7 @@
  * One form to create a task (only projectId) or to edit one (with task). Same idea as ProjectForm.vue.
  * The status is not here: it changes with its own API call (PATCH /api/tasks/{id}/status).
  */
-import { reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import type { Guid } from '@/api/types'
 import { tasksApi, type TaskInput, type TaskListItem, type TaskPriority } from '@/api/tasks'
 import BaseAlert from '@/components/BaseAlert.vue'
@@ -18,17 +18,43 @@ const props = defineProps<{
   task?: TaskListItem
 }>()
 
-const emit = defineEmits<{ saved: [] }>()
+const emit = defineEmits<{
+  saved: []
+  /** true = the form has text that is not saved; false = nothing to lose. */
+  unsavedChange: [hasUnsaved: boolean]
+}>()
 
 const priorities: TaskPriority[] = ['Low', 'Medium', 'High']
 
 // The inputs work with text, so "no description" and "no date" are '' here, and become null in save().
-const form = reactive({
-  title: props.task?.title ?? '',
-  description: props.task?.description ?? '',
-  priority: props.task?.priority ?? 'Medium',
-  dueDate: props.task?.dueDate ?? '',
+function savedValues() {
+  return {
+    title: props.task?.title ?? '',
+    description: props.task?.description ?? '',
+    priority: props.task?.priority ?? 'Medium',
+    dueDate: props.task?.dueDate ?? '',
+  }
+}
+
+const form = reactive(savedValues())
+
+// The parent loaded the task again (after a save): show what the server really kept.
+watch(
+  () => props.task,
+  () => Object.assign(form, savedValues()),
+)
+
+const hasUnsaved = computed(() => {
+  const saved = savedValues()
+  return (
+    form.title !== saved.title ||
+    form.description !== saved.description ||
+    form.priority !== saved.priority ||
+    form.dueDate !== saved.dueDate
+  )
 })
+
+watch(hasUnsaved, (value) => emit('unsavedChange', value))
 
 async function save(): Promise<true> {
   const input: TaskInput = {

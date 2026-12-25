@@ -1,4 +1,4 @@
-# Daily Task Manager — Build Plan (48 phases + 6 added: 16a–16c, 40b, 41b, 48a)
+# Daily Task Manager — Build Plan (48 phases + 7 added: 16a–16c, 40b, 41b, 44b, 48a)
 
 We build **one phase at a time**. Each phase: explain the concept → write a little code → run and verify → summarize.
 Tick a box when the phase is done. The number 43 is not used.
@@ -186,7 +186,7 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   One form for create AND edit: `ProjectForm.vue` (New project modal + Settings tab) and `features/tasks/TaskForm.vue`
   (New/Edit task modal). The form saves by itself and emits `saved`. New `BaseField.vue` (label + error around a
   textarea/select/color input, `:slotted()` CSS) and an `actions` slot in `DataTable`. Editing a task sends its
-  current `tagIds` back, because PUT replaces everything (choosing tags in the form is not built).
+  current `tagIds` back, because PUT replaces everything (choosing tags in the form comes in phase 44b).
   Afterwards, at the user's request, all inputs got ONE shape and their own folder `components/inputs/`: `BaseInput`
   (moved), `BaseTextarea`, generic `BaseSelect`; `BaseField` became their inner frame (a scoped slot gives `control`:
   id + aria attributes, put on the element with `v-bind="control"`).
@@ -198,7 +198,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   table. Both get the same `tasks` prop and send `edit`/`delete`; the modals are in the tab, once.
   The choice is in the URL (`?view=kanban`). The board shows at most 50 tasks (the API's limit for one answer) and
   says so when there are more.
-- [ ] **44.** Task details tabs with `KeepAlive`.
+- [x] **44a.** Task details tabs with `KeepAlive`. *(Phase 44 split in two by the user.)*
+  Backend (chosen): new slice `GetTaskById` (`GET /api/tasks/{id}`, with the project's id and name; someone else's
+  task → 404); `CreateTask` now sends a `Location` header. `TaskDetailsPage` loads the task and has two tabs (chosen):
+  Details (`TaskInfo`) and Edit (`TaskForm`), the choice in the URL (`?tab=edit`). `<KeepAlive>` keeps the hidden tab in
+  memory, so a half-written edit survives. `onBeforeRouteLeave` (chosen) asks in a `BaseModal` before the page is left
+  with unsaved text; the form reports it with `unsavedChange`. Closing or reloading the browser tab does not ask.
+- [ ] **44b.** Tags: add them and show them. Choosing a task's tags in `TaskForm` (one `v-model` with many values)
+  and showing the tags on the tasks. *(To ask at the start: also the Tags page, to create and delete tags?)*
 - [ ] **45.** Comments + attachments (FormData upload).
 - [ ] **46.** Dashboard with `Suspense` + async components.
 - [ ] **47.** Live notifications with `useEventSource` + lifecycle hooks. *(Decided in phase 28: read the stream with
@@ -222,5 +229,5 @@ you decide: apply it or skip it.
 | Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-once` (37) ✗ skipped |
 | Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, ~~`shallowRef` (32)~~ ✅ applied, `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, ~~`v-bind()` in CSS (41)~~ ✅ applied |
-| Router | `onBeforeRouteLeave` (44) |
+| Router | ~~`onBeforeRouteLeave` (44a)~~ ✅ applied |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

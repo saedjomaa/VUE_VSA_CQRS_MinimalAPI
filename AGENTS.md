@@ -42,6 +42,8 @@ and [PLAN.md](PLAN.md).
 - **Views of the same data** (list/board): swapped with `<component :is>`, the choice is in the URL. The parent loads the
   data and gives every view the same props; the views send `edit`/`delete` and the modals stay in the parent, once. The board
   (`TaskKanbanView`) has no drag & drop and does not change the status.
+- **Tabs that keep their state** (the task page): `<KeepAlive>` around ONE `v-if`/`v-else` pair, the choice in the URL
+  (`?tab=`). Unsaved text: the form emits `unsavedChange` and the PAGE asks in `onBeforeRouteLeave` with a `BaseModal`.
 - **Dates in the UI:** `formatDate` (UTC moments) and `formatDay` (`DateOnly` days) from `src/utils/dates.ts`.
 - **Forms:** fields use `BaseInput`, `BaseTextarea` or `BaseSelect` (all in `src/components/inputs/`) with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the

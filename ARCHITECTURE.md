@@ -53,7 +53,7 @@ VUE_VSA_CQRS_MinimalAPI/
 │   │   ├── Admin/           GetUsers, UnlockUser (+ AdminErrors)
 │   │   ├── Projects/        CreateProject, UpdateProject, DeleteProject, ArchiveProject, RestoreProject,
 │   │   │                    GetProjects, GetProjectById (+ ProjectRules, ProjectErrors shared inside the feature)
-│   │   ├── Tasks/           CreateTask, UpdateTask, DeleteTask, ChangeTaskStatus, GetTasksByProject
+│   │   ├── Tasks/           CreateTask, UpdateTask, DeleteTask, ChangeTaskStatus, GetTasksByProject, GetTaskById
 │   │   │                    (+ TaskRules, TaskErrors shared inside the feature)
 │   │   ├── Tags/            CreateTag, DeleteTag, GetTags (+ TagErrors)
 │   │   ├── Comments/        AddComment, DeleteComment, GetComments (+ CommentErrors)
@@ -297,6 +297,13 @@ ProjectTasksTab ── :tasks ──► <component :is>  =  TaskListView (table)
 - The choice is in the URL (`?view=kanban`). The list has pages of 10; the board shows the first 50 tasks.
 - The status changes only in the table: `TaskListView` calls `PATCH /api/tasks/{id}/status` and emits
   `statusChanged`. The board has no drag & drop.
+
+### The task page: tabs in memory
+- `TaskDetailsPage` (`/tasks/:id`) loads the task and shows `TaskInfo` or `TaskForm` (`?tab=edit`) inside `<KeepAlive>`:
+  the hidden tab leaves the screen but stays in memory, with everything typed in it.
+- `TaskForm` emits `unsavedChange`; the page's `onBeforeRouteLeave` guard returns a promise that the "Leave without
+  saving?" modal answers. The guard is in the page, not in the form: Vue Router switches off the guards of a hidden
+  `KeepAlive` component. A logged-out user is never stopped.
 
 ### Calling the API
 ```

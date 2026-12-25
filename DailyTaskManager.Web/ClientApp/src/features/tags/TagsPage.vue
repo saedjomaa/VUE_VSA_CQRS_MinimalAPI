@@ -3,5 +3,5 @@ import PagePlaceholder from '@/components/PagePlaceholder.vue'
 </script>
 
 <template>
-  <PagePlaceholder title="Tags" :phase="45" />
+  <PagePlaceholder title="Tags" :phase="44" />
 </template>

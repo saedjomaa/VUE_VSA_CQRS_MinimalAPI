@@ -50,6 +50,12 @@ export interface TaskListItem {
   attachmentCount: number
 }
 
+/** Matches GetTaskByIdResponse: a row of the list plus its project. */
+export interface TaskDetails extends TaskListItem {
+  projectId: Guid
+  projectName: string
+}
+
 /** Matches CreateTaskResponse. */
 export interface CreatedTask extends Pick<
   TaskListItem,
@@ -69,6 +75,12 @@ export const tasksApi = {
     const response = await http.get<PagedResponse<TaskListItem>>(`/projects/${projectId}/tasks`, {
       params: query,
     })
+    return response.data
+  },
+
+  /** GET /api/tasks/{id}. Error: 404 (unknown, or somebody else's). */
+  async get(id: Guid): Promise<TaskDetails> {
+    const response = await http.get<TaskDetails>(`/tasks/${id}`)
     return response.data
   },
 

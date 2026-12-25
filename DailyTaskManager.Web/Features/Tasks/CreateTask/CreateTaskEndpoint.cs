@@ -33,8 +33,7 @@ public sealed class CreateTaskEndpoint : IEndpoint
 
         var result = await handler.Handle(command, cancellationToken);
 
-        // 201 without a Location header: there is no "GET one task" endpoint; tasks are read through
-        // GET /api/projects/{projectId}/tasks.
-        return result.ToHttpResult(task => TypedResults.Created((string?)null, task));
+        // 201 Created + Location header: where the new task can be read (GetTaskById).
+        return result.ToHttpResult(task => TypedResults.Created($"/api/tasks/{task.Id}", task));
     }
 }
