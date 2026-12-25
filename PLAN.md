@@ -204,8 +204,11 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   Details (`TaskInfo`) and Edit (`TaskForm`), the choice in the URL (`?tab=edit`). `<KeepAlive>` keeps the hidden tab in
   memory, so a half-written edit survives. `onBeforeRouteLeave` (chosen) asks in a `BaseModal` before the page is left
   with unsaved text; the form reports it with `unsavedChange`. Closing or reloading the browser tab does not ask.
-- [ ] **44b.** Tags: add them and show them. Choosing a task's tags in `TaskForm` (one `v-model` with many values)
-  and showing the tags on the tasks. *(To ask at the start: also the Tags page, to create and delete tags?)*
+- [x] **44b.** Tags: add them and show them. *Concept: one `v-model` with many values (checkboxes and an array).*
+  No backend change. `TagPicker` in `TaskForm` chooses a task's tags; `TagChips` shows them on the task page, in the
+  table and on the Kanban cards (all three chosen). The Tags page (chosen) lists the tags with their task count, adds
+  one (`TagForm`: name + color; a taken name → the server's 409 message) and deletes one after a `BaseModal` question.
+  Changed tags count as unsaved (`unsavedChange`); the same tags in another order do not.
 - [ ] **45.** Comments + attachments (FormData upload).
 - [ ] **46.** Dashboard with `Suspense` + async components.
 - [ ] **47.** Live notifications with `useEventSource` + lifecycle hooks. *(Decided in phase 28: read the stream with

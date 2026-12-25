@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** The tasks as a board: one column per status, with Edit and Delete on each card. No drag & drop. */
 import type { TaskListItem } from '@/api/tasks'
+import TagChips from '@/features/tags/TagChips.vue'
 import { taskStatusLabels } from './taskStatus'
 
 defineProps<{ tasks: TaskListItem[] }>()
@@ -21,6 +22,7 @@ const emit = defineEmits<{
         <!-- filter = Where in LINQ: each column takes only its own tasks. -->
         <li v-for="task in tasks.filter((item) => item.status === status)" :key="task.id">
           {{ task.title }}
+          <TagChips :tags="task.tags" class="card-tags" />
           <!-- aria-label: a screen reader says "Edit Buy milk", not just "Edit" on every card. -->
           <span class="card-actions">
             <button type="button" :aria-label="`Edit ${task.title}`" @click="emit('edit', task)">
@@ -74,6 +76,10 @@ li {
   border-radius: var(--radius);
   background: var(--color-background);
   overflow-wrap: anywhere;
+}
+
+.card-tags {
+  margin-block-start: 0.35rem;
 }
 
 .card-actions {

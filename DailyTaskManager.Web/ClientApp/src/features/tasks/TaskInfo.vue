@@ -2,6 +2,7 @@
 /** The "Details" tab of the task page. Only shows the task its parent (TaskDetailsPage) loaded. */
 import type { TaskDetails } from '@/api/tasks'
 import BaseCard from '@/components/BaseCard.vue'
+import TagChips from '@/features/tags/TagChips.vue'
 import { formatDate } from '@/utils/dates'
 import TaskDueDate from './TaskDueDate.vue'
 import { taskStatusLabels } from './taskStatus'
@@ -23,6 +24,10 @@ defineProps<{ task: TaskDetails }>()
 
       <dt>Due</dt>
       <dd><TaskDueDate :task="task" /></dd>
+
+      <dt>Tags</dt>
+      <dd v-if="task.tags.length > 0"><TagChips :tags="task.tags" /></dd>
+      <dd v-else>—</dd>
 
       <dt>Created</dt>
       <dd>

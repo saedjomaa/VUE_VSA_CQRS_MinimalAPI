@@ -51,7 +51,9 @@ and [PLAN.md](PLAN.md).
   frame INSIDE those components (label, hint, error, look of the control): pages never use it; a new kind of input is
   a new `Base*.vue` in that folder, built on `BaseField` and `FieldProps`. Create and edit share ONE `<Name>Form.vue`: an optional prop (the item) means
   edit; the form calls the API itself and emits `saved`, the parent closes the modal, shows the toast and reloads.
-  A PUT replaces every field, so send back the ones the form does not show (e.g. a task's `tagIds`).
+  A PUT replaces every field, so send back also the ones a form does not show.
+- **Tags:** show them only with `TagChips`, choose them only with `TagPicker` (`v-model` = array of ids), both in
+  `src/features/tags/`. `TagPicker` is a `<fieldset>` of checkboxes, so it is not built on `BaseField` (one label, one input).
 - **Base components** (`src/components/Base*.vue`): a box/frame is a `BaseCard`, an error message a `BaseAlert`,
   a dialog or confirmation a `BaseModal` (`v-model` + `title`). Modals always go through `BaseModal`, which
   teleports to the single `#modals` container at the end of `App.vue` (`<Teleport defer>`); keep that container
@@ -71,7 +73,8 @@ and [PLAN.md](PLAN.md).
 - **Language:** the app is English only. Do not add vue-i18n or another translation library (the user removed
   phase 36). Show API errors with the server's text (`error.detail ?? error.title`).
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
-  fixed color in a component.
+  fixed color in a component. Exception: colors that are the user's data (project, tag). One per component → `v-bind()` in
+  CSS; one per item of a `v-for` → `:style`.
 - **Vertical slices:** one use case = one folder `Features/<Area>/<Slice>/` with one file per part, same as the
   user's Carter template: `<Slice>Command`/`<Slice>Query`, `...Validator`, `...Handler`, `<Slice>Response`,
   `<Slice>Endpoint` (+ `<Slice>Request` when the body differs from the command). Namespace = folder.

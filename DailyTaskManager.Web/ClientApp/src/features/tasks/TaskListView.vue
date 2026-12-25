@@ -4,6 +4,7 @@ import { toApiError } from '@/api/apiError'
 import { tasksApi, type TaskItemStatus, type TaskListItem } from '@/api/tasks'
 import DataTable from '@/components/DataTable.vue'
 import type { DataTableColumn } from '@/components/dataTableColumn'
+import TagChips from '@/features/tags/TagChips.vue'
 import { useToast } from '@/plugins/toast'
 import TaskDueDate from './TaskDueDate.vue'
 import { taskStatusLabels } from './taskStatus'
@@ -23,6 +24,7 @@ const columns: DataTableColumn<TaskListItem>[] = [
   { key: 'status', label: 'Status' },
   { key: 'priority', label: 'Priority' },
   { key: 'dueDate', label: 'Due' },
+  { key: 'tags', label: 'Tags' },
 ]
 
 async function changeStatus(task: TaskListItem, event: Event): Promise<void> {
@@ -62,6 +64,8 @@ async function changeStatus(task: TaskListItem, event: Event): Promise<void> {
     </template>
 
     <template #cell-dueDate="{ row }"><TaskDueDate :task="row" /></template>
+
+    <template #cell-tags="{ row }"><TagChips :tags="row.tags" /></template>
 
     <!-- aria-label: a screen reader says "Edit Buy milk", not just "Edit" on every row. -->
     <template #actions="{ row }">

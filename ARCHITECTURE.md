@@ -305,6 +305,12 @@ ProjectTasksTab ── :tasks ──► <component :is>  =  TaskListView (table)
   saving?" modal answers. The guard is in the page, not in the form: Vue Router switches off the guards of a hidden
   `KeepAlive` component. A logged-out user is never stopped.
 
+### Tags
+- `TagPicker` (in `TaskForm`): one checkbox per tag, all with the same `v-model`, an array of tag ids. It loads the
+  tags itself (`GET /api/tags`); the task is saved with ALL its `tagIds`, because PUT replaces everything.
+- `TagChips` only shows tags (colored dot + name): task page, tasks table, Kanban cards and the Tags page.
+- `TagsPage` (`/tags`) loads the list and owns the delete modal; `TagForm` adds a tag. The API has no "edit tag".
+
 ### Calling the API
 ```
 page/component ──► useApi(projectsApi.get) ──► projectsApi.get(id) ──► http (axios instance) ──► /api/projects/{id}

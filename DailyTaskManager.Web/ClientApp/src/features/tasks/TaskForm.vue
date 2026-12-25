@@ -11,6 +11,7 @@ import BaseInput from '@/components/inputs/BaseInput.vue'
 import BaseSelect from '@/components/inputs/BaseSelect.vue'
 import BaseTextarea from '@/components/inputs/BaseTextarea.vue'
 import { useApi } from '@/composables/useApi'
+import TagPicker from '@/features/tags/TagPicker.vue'
 
 const props = defineProps<{
   projectId: Guid
@@ -33,10 +34,14 @@ function savedValues() {
     description: props.task?.description ?? '',
     priority: props.task?.priority ?? 'Medium',
     dueDate: props.task?.dueDate ?? '',
+    tagIds: props.task?.tags.map((tag) => tag.id) ?? [],
   }
 }
 
 const form = reactive(savedValues())
+
+/** The same tags in another order are not a change, and two arrays are never "===": compare them as sorted text. */
+const tagsKey = (ids: Guid[]) => [...ids].sort().join()
 
 // The parent loaded the task again (after a save): show what the server really kept.
 watch(
@@ -50,7 +55,8 @@ const hasUnsaved = computed(() => {
     form.title !== saved.title ||
     form.description !== saved.description ||
     form.priority !== saved.priority ||
-    form.dueDate !== saved.dueDate
+    form.dueDate !== saved.dueDate ||
+    tagsKey(form.tagIds) !== tagsKey(saved.tagIds)
   )
 })
 
@@ -62,8 +68,7 @@ async function save(): Promise<true> {
     description: form.description || null,
     priority: form.priority,
     dueDate: form.dueDate || null,
-    // PUT replaces everything: without this line, editing the title would remove the task's tags.
-    tagIds: props.task?.tags.map((tag) => tag.id) ?? [],
+    tagIds: form.tagIds,
   }
 
   if (props.task) {
@@ -108,6 +113,8 @@ async function submit(): Promise<void> {
       hint="Optional."
       :error="error?.fieldError('dueDate')"
     />
+
+    <TagPicker v-model="form.tagIds" :error="error?.fieldError('tagIds')" />
 
     <button type="submit" :disabled="isLoading">{{ task ? 'Save' : 'Create task' }}</button>
   </form>
