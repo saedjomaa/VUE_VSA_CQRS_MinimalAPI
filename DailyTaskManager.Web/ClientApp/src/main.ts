@@ -7,6 +7,9 @@ import App from './App.vue'
 import router from './router'
 import { useAuthStore } from './stores/auth'
 import { createToast } from './plugins/toast'
+import { applySavedTheme } from './composables/useTheme'
+
+applySavedTheme()
 
 const app = createApp(App)
 

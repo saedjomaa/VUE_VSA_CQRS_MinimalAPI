@@ -79,6 +79,11 @@ and [PLAN.md](PLAN.md).
   Errors the user must fix stay in a `BaseAlert` near the form. Styles use `<style scoped>` (the user skipped CSS Modules).
 - **Language:** the app is English only. Do not add vue-i18n or another translation library (the user removed
   phase 36). Show API errors with the server's text (`error.detail ?? error.title`).
+- **Bugs vs API errors:** `ErrorBoundary` (once, in `App.vue`) is only for bugs. Never throw an API error to reach it:
+  use `useApi()` + `BaseAlert`.
+- **Calling a child component:** props and events first. Only for an ACTION on the screen (focus, scroll) use
+  `useTemplateRef` + `defineExpose`, and expose a function, never the element or the state.
+- **Theme state:** `useTheme()` (`provideTheme()` is called once, in `App.vue`).
 - **Theme:** colors only through the CSS variables in `ClientApp/src/assets/base.css` (light + dark); never a
   fixed color in a component. Exception: colors that are the user's data (project, tag). One per component → `v-bind()` in
   CSS; one per item of a `v-for` → `:style`.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Adds a tag. Only "create": the API has no "edit tag". Same idea as ProjectForm.vue. */
-import { reactive } from 'vue'
+import { reactive, useTemplateRef } from 'vue'
 import { tagsApi } from '@/api/tags'
 import BaseAlert from '@/components/BaseAlert.vue'
 import BaseInput from '@/components/inputs/BaseInput.vue'
@@ -13,12 +13,16 @@ const emit = defineEmits<{ saved: [] }>()
 
 const form = reactive({ name: '', color: DEFAULT_COLOR })
 
+// The <BaseInput ref="nameInput"> below. A ref on a COMPONENT gives only what it exposes: here focus().
+const nameInput = useTemplateRef('nameInput')
+
 const { error, isLoading, execute } = useApi(tagsApi.create)
 
 async function submit(): Promise<void> {
   if (await execute(form)) {
-    // The form stays on the page, so empty it for the next tag.
+    // The form stays on the page, so empty it and put the cursor back: ready to type the next tag.
     Object.assign(form, { name: '', color: DEFAULT_COLOR })
+    nameInput.value?.focus()
     emit('saved')
   }
 }
@@ -29,7 +33,13 @@ async function submit(): Promise<void> {
     <!-- For example 409: "You already have a tag with this name." -->
     <BaseAlert v-if="error && !error.isValidation">{{ error.detail ?? error.title }}</BaseAlert>
 
-    <BaseInput v-model="form.name" label="Name" required :error="error?.fieldError('name')" />
+    <BaseInput
+      ref="nameInput"
+      v-model="form.name"
+      label="Name"
+      required
+      :error="error?.fieldError('name')"
+    />
     <BaseInput
       v-model="form.color"
       label="Color"

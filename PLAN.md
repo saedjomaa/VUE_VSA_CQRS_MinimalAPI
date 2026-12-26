@@ -234,7 +234,12 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   in `onUnmounted`; `features/notifications/useNotifications.ts` is used once, in `App.vue`.
   Two problems of an always-open connection solved: the stream now ends when the server stops (Ctrl+C took 30 s), and
   the tabs refresh the session one at a time (`navigator.locks` in the auth store).
-- [ ] **48.** `ErrorBoundary` (`onErrorCaptured`), `provide/inject` theme, `useTemplateRef`/`defineExpose`, 404 page.
+- [x] **48.** `ErrorBoundary` (`onErrorCaptured`), `provide/inject` theme, `useTemplateRef`/`defineExpose`, 404 page.
+  `ErrorBoundary` around the `<RouterView>` of `App.vue`: a bug in a page shows a message + "Try again", the menu keeps
+  working, opening another page clears it. `useTheme.ts` (`provideTheme()` in `App.vue`, `useTheme()` below it) +
+  `ThemeToggle.vue`: ONE button light ↔ dark (chosen), saved in localStorage; follows the system until the first click.
+  `BaseInput` exposes `focus()`; `TagForm` uses it to put the cursor back after adding a tag. The 404 page already
+  existed (phase 34).
 - [ ] **48a.** Admin page (users list + unlock button): route with `meta: { role: 'Admin' }` checked by the router guard, admin link shown only to admins, "forbidden" page for 403.
 
 ## Part H — Finish

@@ -4,7 +4,10 @@ import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import BaseModal from '@/components/BaseModal.vue'
+import ErrorBoundary from '@/components/ErrorBoundary.vue'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 import ToastContainer from '@/components/ToastContainer.vue'
+import { provideTheme } from '@/composables/useTheme'
 import { useNotifications } from '@/features/notifications/useNotifications'
 import { useToast } from '@/plugins/toast'
 
@@ -13,6 +16,9 @@ const toast = useToast()
 const { user, isAuthenticated, isAdmin } = storeToRefs(auth)
 const route = useRoute()
 const router = useRouter()
+
+// Makes the theme available to every component below (they take it with useTheme()).
+provideTheme()
 
 // Live notifications as toasts, on every page. App.vue is always on screen, so the connection stays open.
 useNotifications()
@@ -50,6 +56,7 @@ watch(isAuthenticated, (loggedIn) => {
     </nav>
 
     <div class="account">
+      <ThemeToggle />
       <template v-if="isAuthenticated">
         <span class="user-name">{{ user?.fullName }}</span>
         <button type="button" @click="isLogoutOpen = true">Log out</button>
@@ -62,8 +69,10 @@ watch(isAuthenticated, (loggedIn) => {
   </header>
 
   <main class="app-main">
-    <!-- The page of the current address is shown here. -->
-    <RouterView />
+    <!-- The page of the current address is shown here. If it breaks, only this part shows an error. -->
+    <ErrorBoundary>
+      <RouterView />
+    </ErrorBoundary>
   </main>
 
   <BaseModal v-model="isLogoutOpen" title="Log out?">

@@ -24,7 +24,7 @@
 - **csproj:** `ClientApp/**` is not Content (never copied to `bin` or publish as-is); `node_modules` and `dist` are
   hidden. The first Debug build after cloning runs `npm install` if `node_modules` is missing.
 - **Theme:** every color is a CSS variable in `ClientApp/src/assets/base.css`. The OS setting picks light/dark;
-  `<html data-theme="light|dark">` forces one. Components use `var(--color-...)`, never fixed colors.
+  `<html data-theme="light|dark">` forces one: set by `composables/useTheme.ts` (the header button) and kept in localStorage. Components use `var(--color-...)`, never fixed colors.
 
 ## Folder layout
 
@@ -266,10 +266,10 @@ Style (same as the Carter template):
 ```
 ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
-├── composables/   useApi (data = shallowRef), usePagination, useDebounce, useEventSource (done)
+├── composables/   useApi (data = shallowRef), usePagination, useDebounce, useEventSource, useTheme (done)
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
-├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
+├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, ErrorBoundary, ThemeToggle, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
 │   └── inputs/    BaseInput, BaseTextarea, BaseSelect, BaseFileInput; BaseField (their shared frame), fieldProps.ts (shared props)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, attachments, admin, errors
 ├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days), files.ts (formatSize, saveFile), serverSentEvents.ts (readServerSentEvents)
@@ -319,6 +319,12 @@ DashboardPage ── title, shown at once
 - One call, `GET /api/dashboard/stats`, brings all the numbers. They can be 30 seconds old (server cache), so the page
   shows `generatedAtUtc`. Opening the page again loads them again.
 - Suspense only knows "waiting" and "ready", not "failed": the error is handled inside `DashboardStats`.
+
+### Errors: who catches what
+- **Expected API errors** (400, 404, 409, server down): `useApi()` → `error` → a `BaseAlert` in the page.
+- **Bugs** (an exception in a component's setup, template, watcher or event handler): `ErrorBoundary` in `App.vue`
+  replaces the page with "Something went wrong" + "Try again"; the real error goes to the console.
+- **Unknown address:** the router's catch-all route → `NotFoundPage`.
 
 ### Live notifications
 ```

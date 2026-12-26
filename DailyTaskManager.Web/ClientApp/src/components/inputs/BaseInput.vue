@@ -8,6 +8,7 @@
  * Only the props below reach the <input>. Any other attribute (class, style, placeholder...) lands on the outer
  * <div> (Vue's default "attribute inheritance"), so add a prop here when the input needs a new attribute.
  */
+import { useTemplateRef } from 'vue'
 import BaseField from './BaseField.vue'
 import type { FieldProps } from './fieldProps'
 
@@ -26,6 +27,17 @@ defineProps<
     required?: boolean
   }
 >()
+
+// The real <input ref="input"> of the template below (null until it is drawn).
+const input = useTemplateRef('input')
+
+// Everything in <script setup> is PRIVATE: a parent with a ref to this component sees nothing of it.
+// defineExpose is the list of what we make public. We give a function, not the <input> itself, so the parent can
+// ask for the focus but can't change the input behind our back.
+defineExpose({
+  /** Puts the keyboard cursor in the field. */
+  focus: () => input.value?.focus(),
+})
 </script>
 
 <template>
@@ -33,6 +45,7 @@ defineProps<
     <!-- v-model="model" on the real input: typing writes model.value, which updates the parent. -->
     <input
       v-bind="control"
+      ref="input"
       v-model="model"
       :type="type ?? 'text'"
       :autocomplete="autocomplete"
