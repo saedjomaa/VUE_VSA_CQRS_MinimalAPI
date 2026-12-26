@@ -240,7 +240,11 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   `ThemeToggle.vue`: ONE button light ↔ dark (chosen), saved in localStorage; follows the system until the first click.
   `BaseInput` exposes `focus()`; `TagForm` uses it to put the cursor back after adding a tag. The 404 page already
   existed (phase 34).
-- [ ] **48a.** Admin page (users list + unlock button): route with `meta: { role: 'Admin' }` checked by the router guard, admin link shown only to admins, "forbidden" page for 403.
+- [x] **48a.** Admin page (users list + unlock button), admin link shown only to admins, "forbidden" page for 403.
+  `api/admin.ts`, `AdminUsersPage` (`DataTable`; "Unlock" only on locked accounts, no confirmation: it destroys
+  nothing), `ForbiddenPage` (`/forbidden`): the guard sends a user without the role there (before: silently to the
+  dashboard). The route keeps `meta.requiresAdmin` from phase 34. No backend change. `PagePlaceholder` is now unused
+  (remove it in 49).
 
 ## Part H — Finish
 - [ ] **49.** Lint, type-check and build cleanup.

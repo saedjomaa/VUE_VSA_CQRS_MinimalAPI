@@ -92,6 +92,11 @@ const router = createRouter({
       meta: { requiresAdmin: true },
     },
     {
+      path: '/forbidden',
+      name: 'forbidden',
+      component: () => import('@/features/errors/ForbiddenPage.vue'),
+    },
+    {
       // Catch-all, LAST: any address no route above matched. pathMatch keeps the whole path.
       path: '/:pathMatch(.*)*',
       name: 'not-found',
@@ -124,9 +129,9 @@ router.beforeEach((to) => {
     return { name: 'dashboard' }
   }
 
-  // 3) An admin page without the Admin role → the dashboard (the API would answer 403 anyway).
+  // 3) An admin page without the Admin role → "you don't have access" (the API would answer 403 anyway).
   if (to.meta.requiresAdmin && !auth.isAdmin) {
-    return { name: 'dashboard' }
+    return { name: 'forbidden' }
   }
 })
 

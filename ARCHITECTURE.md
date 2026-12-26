@@ -269,7 +269,7 @@ ClientApp/src/
 ├── composables/   useApi (data = shallowRef), usePagination, useDebounce, useEventSource, useTheme (done)
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
-├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, ErrorBoundary, ThemeToggle, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
+├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, ErrorBoundary, ThemeToggle, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (no longer used)
 │   └── inputs/    BaseInput, BaseTextarea, BaseSelect, BaseFileInput; BaseField (their shared frame), fieldProps.ts (shared props)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, attachments, admin, errors
 ├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days), files.ts (formatSize, saveFile), serverSentEvents.ts (readServerSentEvents)
@@ -283,7 +283,7 @@ The frontend mirrors the backend: it is organized **by feature** too.
 - Every route is lazy-loaded (`component: () => import(...)`) and named (`router.push({ name: 'projects' })`).
 - **Protected by default**, like the API: the `beforeEach` guard sends a logged-out user to
   `/login?redirect=<where they wanted to go>`. `meta.public` opens a page, `meta.guestOnly` sends logged-in users
-  to the dashboard, `meta.requiresAdmin` needs the Admin role. After login, `safeRedirect()` accepts only app paths.
+  to the dashboard, `meta.requiresAdmin` needs the Admin role (otherwise → `/forbidden`). After login, `safeRedirect()` accepts only app paths.
 - The guard only shapes the UI; the API's 401/403/404 remain the real protection.
 - `App.vue` watches `isAuthenticated`: if the session ends while the user stays on a protected page, it goes to login.
 - Route params reach pages as props (`props: true` + `defineProps<{ id: string }>()`).
@@ -324,6 +324,8 @@ DashboardPage ── title, shown at once
 - **Expected API errors** (400, 404, 409, server down): `useApi()` → `error` → a `BaseAlert` in the page.
 - **Bugs** (an exception in a component's setup, template, watcher or event handler): `ErrorBoundary` in `App.vue`
   replaces the page with "Something went wrong" + "Try again"; the real error goes to the console.
+- **No permission:** the router guard sends a user without the Admin role to `ForbiddenPage`. This is only for the eye;
+  the real protection is the API's 403.
 - **Unknown address:** the router's catch-all route → `NotFoundPage`.
 
 ### Live notifications
