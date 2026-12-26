@@ -57,7 +57,7 @@ VUE_VSA_CQRS_MinimalAPI/
 │   │   │                    (+ TaskRules, TaskErrors shared inside the feature)
 │   │   ├── Tags/            CreateTag, DeleteTag, GetTags (+ TagErrors)
 │   │   ├── Comments/        AddComment, DeleteComment, GetComments (+ CommentErrors)
-│   │   ├── Attachments/     UploadAttachment, DownloadAttachment, GetAttachments (+ AttachmentErrors)
+│   │   ├── Attachments/     UploadAttachment, DownloadAttachment, DeleteAttachment, GetAttachments (+ AttachmentErrors)
 │   │   ├── Dashboard/       GetDashboardStats
 │   │   └── Notifications/   StreamNotifications
 │   ├── ClientApp/           Vue 3.5 + TypeScript + Vite
@@ -268,9 +268,9 @@ ClientApp/src/
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
 ├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
-│   └── inputs/    BaseInput, BaseTextarea, BaseSelect; BaseField (their shared frame), fieldProps.ts (shared props)
-├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, admin, errors
-├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days)
+│   └── inputs/    BaseInput, BaseTextarea, BaseSelect, BaseFileInput; BaseField (their shared frame), fieldProps.ts (shared props)
+├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, attachments, admin, errors
+├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days), files.ts (formatSize, saveFile)
 ├── plugins/       toast.ts (done: createToast() plugin + useToast())
 └── directives/    focus.ts (v-focus, done), v-click-outside
 ```
@@ -299,13 +299,30 @@ ProjectTasksTab ── :tasks ──► <component :is>  =  TaskListView (table)
   `statusChanged`. The board has no drag & drop.
 
 ### The task page: tabs in memory
-- `TaskDetailsPage` (`/tasks/:id`) loads the task and shows `TaskInfo`, `TaskForm` (`?tab=edit`) or `TaskComments` (`?tab=comments`) inside `<KeepAlive>`:
+- `TaskDetailsPage` (`/tasks/:id`) loads the task and shows `TaskInfo`, `TaskForm` (`?tab=edit`), `TaskComments` (`?tab=comments`) or `TaskAttachments` (`?tab=attachments`) inside `<KeepAlive>`:
   the hidden tab leaves the screen but stays in memory, with everything typed in it.
-- `TaskComments` loads its own list in `onActivated`: that hook runs every time the tab is shown, `onMounted` only once.
-  Its page number is a plain `ref`, because `KeepAlive` remembers it.
+- `TaskComments` and `TaskAttachments` load their own list in `onActivated`: that hook runs every time the tab is shown, `onMounted` only once.
+  The page number is a plain `ref`, because `KeepAlive` remembers it.
 - `TaskForm` and `TaskComments` emit `unsavedChange`; the page's `onBeforeRouteLeave` guard returns a promise that the "Leave without
   saving?" modal answers. The guard is in the page, not in the form: Vue Router switches off the guards of a hidden
   `KeepAlive` component. A logged-out user is never stopped.
+
+### The dashboard: Suspense
+```
+DashboardPage ── title, shown at once
+  └─ <Suspense>  fallback: "Loading your numbers…"
+       └─ DashboardStats   defineAsyncComponent (waits for the code) + "await execute()" in setup (waits for the data)
+            └─ BarList     bars in plain CSS: each value's share of the total
+```
+- One call, `GET /api/dashboard/stats`, brings all the numbers. They can be 30 seconds old (server cache), so the page
+  shows `generatedAtUtc`. Opening the page again loads them again.
+- Suspense only knows "waiting" and "ready", not "failed": the error is handled inside `DashboardStats`.
+
+### Files: upload and download
+- Upload: `BaseFileInput` gives a `File`; `attachmentsApi.upload` puts it in a `FormData` (field `file`) and reports
+  0–1 through `onUploadProgress`. The browser writes the `Content-Type` itself. No 30-second timeout for files.
+- Download: a link can't send the bearer header, so axios loads the file as a `Blob` and `saveFile()` hands it to the
+  browser through a temporary `blob:` address with the original name. The whole file is in memory (at most 10 MB).
 
 ### Tags
 - `TagPicker` (in `TaskForm`): one checkbox per tag, all with the same `v-model`, an array of tag ids. It loads the
@@ -341,7 +358,7 @@ page/component ──► useApi(projectsApi.get) ──► projectsApi.get(id) �
   (`StoredFileName`), never the user's name; the row goes to the database (file first, row second, file deleted
   again if the row fails). Download = `TypedResults.File(..., fileDownloadName)` → `Content-Disposition: attachment`,
   so an uploaded `.html`/`.svg` is downloaded, never shown on our site. Files live outside `wwwroot` (`App_Data/`,
-  git-ignored). Deleting a task or project also deletes its attachment files: read the `StoredFileName`s in a
+  git-ignored). Deleting one attachment deletes its row, then its file. Deleting a task or project also deletes its attachment files: read the `StoredFileName`s in a
   transaction, `ExecuteDeleteAsync`, commit, then `IFileStorage.Delete` (the database cascade can't reach the disk).
 - **Live notifications (SSE):** `GET /api/notifications/stream` stays open and sends `event:`/`data:` blocks
   (`TypedResults.ServerSentEvents` over an async iterator). Handlers call `NotificationHub.Publish(ownerId, ...)`

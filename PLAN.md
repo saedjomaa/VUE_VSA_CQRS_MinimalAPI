@@ -214,9 +214,18 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   comments (oldest first, 10 per page), adds one and deletes one after a `BaseModal` question (button only when the
   server says `canDelete`). `onActivated` loads them again every time the tab is shown. A half-written comment also
   counts as unsaved when the page is left. New `api/comments.ts` and `formatDateTime`. No backend change.
-- [ ] **45b.** Attachments (FormData upload), as a tab too. *(To ask at the start: also delete a file? The API has no
-  slice for it yet. A progress bar while uploading?)*
-- [ ] **46.** Dashboard with `Suspense` + async components.
+- [x] **45b.** Attachments. *Concepts: `FormData`, upload progress, a file input without `v-model`, `Blob` download.*
+  A fourth tab, `?tab=attachments`: `TaskAttachments` lists the files (newest first, 10 per page), uploads one with a
+  progress bar (chosen; axios `onUploadProgress`), downloads and deletes. New `BaseFileInput` (its `v-model` is a
+  `File` or null), `api/attachments.ts` and `utils/files.ts`. The 10 MB limit is checked before sending too.
+  Backend (chosen): new slice `DeleteAttachment` (`DELETE /api/attachments/{id}` → 204; the row first, then the file on
+  disk; someone else's → 404).
+- [x] **46.** Dashboard with `Suspense` + async components.
+  `DashboardPage` shows its title at once; `<Suspense>` shows "Loading your numbers…" while it waits for the code of
+  `DashboardStats` (`defineAsyncComponent`) and for the `await execute()` in its setup. All four sections were chosen:
+  number cards, tasks by status, open tasks by priority (both with `BarList`, plain CSS bars, no chart library) and the
+  progress of each active project. An error shows in a `BaseAlert`: `useApi` never throws, so Suspense never fails.
+  New `api/dashboard.ts`. No backend change.
 - [ ] **47.** Live notifications with `useEventSource` + lifecycle hooks. *(Decided in phase 28: read the stream with
   `fetch` + the bearer header, parse the `event:`/`data:` blocks and reconnect ourselves; no `EventSource`.)*
 - [ ] **48.** `ErrorBoundary` (`onErrorCaptured`), `provide/inject` theme, `useTemplateRef`/`defineExpose`, 404 page.

@@ -46,6 +46,9 @@ and [PLAN.md](PLAN.md).
   (`?tab=`). A tab that loads its own data does it in `onActivated` and keeps its page number in a `ref` (the exception to
   "list filters live in the URL"). After a change inside a tab do NOT reload the task: `TaskForm` refills itself when the task
   changes, so a half-written edit would be lost. Unsaved text: the tab emits `unsavedChange` and the PAGE asks in `onBeforeRouteLeave` with a `BaseModal`.
+- **Suspense** is used only on the dashboard (it is still marked experimental in Vue). Everywhere else show loading with
+  `useApi`'s `isLoading`. Inside a Suspense await only `execute()` (it never throws) and show `error` in the component.
+- **Charts:** simple bars with `BarList` (value always written next to the bar). No chart library without asking.
 - **Dates in the UI:** `formatDate` / `formatDateTime` (UTC moments) and `formatDay` (`DateOnly` days) from `src/utils/dates.ts`.
 - **Forms:** fields use `BaseInput`, `BaseTextarea` or `BaseSelect` (all in `src/components/inputs/`) with `v-model` (help text through its `hint` prop); show server errors with
   `ApiError.fieldError('<field>')` under the field and other errors above the form in a `BaseAlert`; disable the
@@ -54,6 +57,8 @@ and [PLAN.md](PLAN.md).
   a new `Base*.vue` in that folder, built on `BaseField` and `FieldProps`. Create and edit share ONE `<Name>Form.vue`: an optional prop (the item) means
   edit; the form calls the API itself and emits `saved`, the parent closes the modal, shows the toast and reloads.
   A PUT replaces every field, so send back also the ones a form does not show.
+- **Files (Vue):** choose one with `BaseFileInput`; send it as `FormData` without setting `Content-Type`; download through
+  the API module as a `Blob` + `saveFile()` (`src/utils/files.ts`), never with a plain link and never with a token in the URL.
 - **Tags:** show them only with `TagChips`, choose them only with `TagPicker` (`v-model` = array of ids), both in
   `src/features/tags/`. `TagPicker` is a `<fieldset>` of checkboxes, so it is not built on `BaseField` (one label, one input).
 - **Base components** (`src/components/Base*.vue`): a box/frame is a `BaseCard`, an error message a `BaseAlert`,
@@ -91,6 +96,9 @@ and [PLAN.md](PLAN.md).
   never hash or compare passwords by hand. No roles, no Identity UI, no `MapIdentityApi`.
 - **Secrets:** never put a real secret (e.g. `Jwt:SigningKey`) in `appsettings.json`. Development's key lives in
   `appsettings.Development.json`; other environments use environment variables (`Jwt__SigningKey`).
+- **Package versions:** keep the Microsoft ASP.NET Core / EF Core packages and the `dotnet-ef` tool on the same version.
+  `Microsoft.Bcl.Cryptography` is in the `.csproj` only to force a fixed version of a vulnerable package (see the comment there).
+  Check with `dotnet list package --vulnerable --include-transitive`.
 - **Auth endpoints** (login, register) use `.RequireRateLimiting(RateLimitingExtensions.AuthPolicy)`.
 - **Protected by default:** every `/api` endpoint requires a login; only public ones add `.AllowAnonymous()`.
   Handlers get the user from `ICurrentUser`, never from the request.
@@ -104,7 +112,7 @@ and [PLAN.md](PLAN.md).
   `db.Projects.Any(project => project.Id == task.ProjectId && project.OwnerId == currentUser.Id)`.
 - **Files:** read and write uploaded files only through `IFileStorage` (`Infrastructure/Storage`), using the
   entity's `StoredFileName`; never build a path from a user's file name. Commands carry a `Stream`, not `IFormFile`.
-  Any handler that deletes rows owning attachments (task, project) must also delete their files, after the commit.
+  Any handler that deletes attachments or rows owning them (task, project) must also delete their files, after the commit.
 - **Notifications:** publish with `NotificationHub.Publish(ownerId, new Notification(...))` only after the save
   succeeded, to the data owner only; event names come from `NotificationTypes` (never change a published name).
 - **Caching:** only through `HybridCache`, and only where the user chose it (today: `GetDashboardStats`, 30 s).

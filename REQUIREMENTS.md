@@ -57,7 +57,7 @@ Vue 3.5 frontend **inside the same project**. The frontend should exercise almos
 - Add and delete comments on a task; list them.
 
 ### Attachments
-- Upload files to a task, list them and download them.
+- Upload files to a task (at most 10 MB each), list, download and delete them.
 
 ### Dashboard
 - Show statistics: tasks per status, overdue tasks, tasks due today, projects count.
