@@ -16,7 +16,9 @@ const toast = useToast()
     <!-- :key is REQUIRED in a TransitionGroup: it is how Vue knows which toast is new and which one left. -->
     <div v-for="item in toast.items" :key="item.id" class="toast" :class="item.type">
       <span class="message">{{ item.message }}</span>
-      <button type="button" class="close" aria-label="Close" @click="toast.dismiss(item.id)">✕</button>
+      <button type="button" class="close" aria-label="Close" @click="toast.dismiss(item.id)">
+        ✕
+      </button>
     </div>
   </TransitionGroup>
 </template>

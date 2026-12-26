@@ -61,7 +61,12 @@ async function submit(): Promise<void> {
       :error="error?.fieldError('description')"
     />
 
-    <BaseInput v-model="form.color" label="Color" type="color" :error="error?.fieldError('color')" />
+    <BaseInput
+      v-model="form.color"
+      label="Color"
+      type="color"
+      :error="error?.fieldError('color')"
+    />
 
     <button type="submit" :disabled="isLoading">{{ project ? 'Save' : 'Create project' }}</button>
   </form>

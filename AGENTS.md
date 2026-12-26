@@ -13,7 +13,7 @@ and [PLAN.md](PLAN.md).
    user to say "continue". Never do several phases in one go.
 2. **Each phase:** explain *what* and *why* → write a small amount of code → build and run to verify →
    summarize what was learned and which files to open.
-3. **Tick the phase** in PLAN.md when it is done.
+3. **Tick the phase** in PLAN.md when it is done, and keep README.md (feature map too) and ARCHITECTURE.md correct.
 4. **Never add anything the user did not choose.** If the user skips a question or is unsure, recommend an option
    and let them decide. Optional concepts in PLAN.md are applied only after the user says yes.
 5. **Ask before** changing the plan, adding packages that aren't listed, or restructuring folders.
@@ -98,7 +98,7 @@ and [PLAN.md](PLAN.md).
 - **Logging:** inject `ILogger<T>` as usual; Serilog (configured in `appsettings.json`) writes to the console and
   `logs/`. Change sinks/levels in configuration, not in code.
 - **Users:** ASP.NET Core Identity core only. Create users and check passwords through `UserManager<ApplicationUser>`;
-  never hash or compare passwords by hand. No roles, no Identity UI, no `MapIdentityApi`.
+  never hash or compare passwords by hand. The only role is `Admin`; no Identity UI, no `MapIdentityApi`.
 - **Secrets:** never put a real secret (e.g. `Jwt:SigningKey`) in `appsettings.json`. Development's key lives in
   `appsettings.Development.json`; other environments use environment variables (`Jwt__SigningKey`).
 - **Package versions:** keep the Microsoft ASP.NET Core / EF Core packages and the `dotnet-ef` tool on the same version.
@@ -160,6 +160,7 @@ Frontend (from `DailyTaskManager.Web/ClientApp`, after phase 30):
 ```powershell
 npm run type-check
 npm run lint
+npm run format     # Prettier: run it after changing files
 npm run build
 ```
 

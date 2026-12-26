@@ -4,7 +4,7 @@
  *
  * Which theme is used:
  *   - by default, the operating system's setting (prefers-color-scheme);
- *   - <html data-theme="light"> or <html data-theme="dark"> forces one (the theme switch, in a later phase).
+ *   - <html data-theme="light"> or <html data-theme="dark"> forces one (the theme button: composables/useTheme.ts).
  */
 
 /* ---------- Light theme (default) ---------- */
@@ -35,7 +35,6 @@
   /* Not colors, but shared too. */
   --radius: 8px;
   --shadow: 0 1px 3px rgb(15 23 42 / 0.1);
-  --section-gap: 160px;
 }
 
 /* ---------- Dark theme ---------- */

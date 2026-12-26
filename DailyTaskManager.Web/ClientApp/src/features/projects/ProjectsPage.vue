@@ -127,7 +127,9 @@ const columns: DataTableColumn<ProjectListItem>[] = [
         <span class="name">
           <!-- The project's own color is DATA (chosen by the user), not a theme color, so it is set inline. -->
           <span class="color-dot" :style="{ backgroundColor: row.color }" aria-hidden="true"></span>
-          <RouterLink :to="{ name: 'project-details', params: { id: row.id } }">{{ row.name }}</RouterLink>
+          <RouterLink :to="{ name: 'project-details', params: { id: row.id } }">{{
+            row.name
+          }}</RouterLink>
           <span v-if="row.isArchived" class="badge">Archived</span>
         </span>
       </template>

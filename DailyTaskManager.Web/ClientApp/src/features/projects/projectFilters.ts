@@ -45,7 +45,9 @@ export function parseProjectFilters(query: LocationQuery): ProjectFilters {
 
   return {
     search: (first(query.search) ?? '').trim().slice(0, maxSearchLength),
-    sort: projectSorts.includes(sort as ProjectSort) ? (sort as ProjectSort) : defaultProjectFilters.sort,
+    sort: projectSorts.includes(sort as ProjectSort)
+      ? (sort as ProjectSort)
+      : defaultProjectFilters.sort,
     includeArchived: first(query.archived) === 'true',
     page: Number.isInteger(page) && page >= 1 ? page : defaultProjectFilters.page,
   }

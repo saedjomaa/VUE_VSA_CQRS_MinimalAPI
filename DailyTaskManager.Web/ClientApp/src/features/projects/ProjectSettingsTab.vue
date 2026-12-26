@@ -94,8 +94,8 @@ async function remove(): Promise<void> {
 
     <BaseModal v-model="isDeleteOpen" title="Delete project?">
       <p>
-        “{{ project.name }}” and its {{ project.taskCount }} tasks will be deleted for good. This can't be
-        undone.
+        “{{ project.name }}” and its {{ project.taskCount }} tasks will be deleted for good. This
+        can't be undone.
       </p>
       <template #footer>
         <button type="button" @click="isDeleteOpen = false">Cancel</button>

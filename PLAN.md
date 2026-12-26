@@ -243,12 +243,16 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
 - [x] **48a.** Admin page (users list + unlock button), admin link shown only to admins, "forbidden" page for 403.
   `api/admin.ts`, `AdminUsersPage` (`DataTable`; "Unlock" only on locked accounts, no confirmation: it destroys
   nothing), `ForbiddenPage` (`/forbidden`): the guard sends a user without the role there (before: silently to the
-  dashboard). The route keeps `meta.requiresAdmin` from phase 34. No backend change. `PagePlaceholder` is now unused
-  (remove it in 49).
+  dashboard). The route keeps `meta.requiresAdmin` from phase 34. No backend change.
 
 ## Part H — Finish
-- [ ] **49.** Lint, type-check and build cleanup.
-- [ ] **50.** Finalize README.md (created early, in phase 6): run instructions, screenshots and a feature map.
+- [x] **49.** Lint, type-check and build cleanup. Prettier on 8 old files, mixed line endings fixed in 12 C# files (no
+  code changed), `PagePlaceholder.vue` and the unused `--section-gap` removed, `<html lang="en">`. Checked: 0 build
+  warnings, lint, 30 tests, no vulnerable packages, no Vue warnings on any page in development (only the "Suspense is
+  experimental" notice).
+- [x] **50.** Finalize README.md (created early, in phase 6): run and publish instructions, screenshots (`docs/screenshots/`)
+  and a feature map; short `ClientApp/README.md` instead of the Vue template's text. The run, test and publish commands were
+  tried on a clean copy of the project.
 
 ---
 

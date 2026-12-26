@@ -31,7 +31,7 @@
 ```
 VUE_VSA_CQRS_MinimalAPI/
 ├── DailyTaskManager.slnx
-├── PLAN.md · REQUIREMENTS.md · ARCHITECTURE.md · AGENTS.md
+├── README.md · PLAN.md · REQUIREMENTS.md · ARCHITECTURE.md · AGENTS.md
 ├── DailyTaskManager.Web/
 │   ├── Program.cs
 │   ├── Common/
@@ -62,7 +62,8 @@ VUE_VSA_CQRS_MinimalAPI/
 │   │   └── Notifications/   StreamNotifications
 │   ├── ClientApp/           Vue 3.5 + TypeScript + Vite
 │   └── wwwroot/             built Vue files (publish output)
-└── DailyTaskManager.Web.Tests/   xUnit v3 + WebApplicationFactory (integration tests)
+├── DailyTaskManager.Web.Tests/   xUnit v3 + WebApplicationFactory (integration tests)
+└── docs/screenshots/             pictures used in README.md
     ├── Infrastructure/      DailyTaskManagerFactory (app + temp SQLite), TestUsers (logged-in clients)
     └── Features/<Area>/     one test class per feature, same folders as the web project
 ```
@@ -266,15 +267,15 @@ Style (same as the Carter template):
 ```
 ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
-├── composables/   useApi (data = shallowRef), usePagination, useDebounce, useEventSource, useTheme (done)
-├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
+├── composables/   useApi (data = shallowRef), usePagination, useDebounce, useEventSource, useTheme
+├── stores/        Pinia setup stores: auth (user + in-memory access token)
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
-├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, ErrorBoundary, ThemeToggle, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (no longer used)
+├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, ErrorBoundary, ThemeToggle, DataTable (generic, types in dataTableColumn.ts)
 │   └── inputs/    BaseInput, BaseTextarea, BaseSelect, BaseFileInput; BaseField (their shared frame), fieldProps.ts (shared props)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, attachments, admin, errors
 ├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days), files.ts (formatSize, saveFile), serverSentEvents.ts (readServerSentEvents)
-├── plugins/       toast.ts (done: createToast() plugin + useToast())
-└── directives/    focus.ts (v-focus, done), v-click-outside
+├── plugins/       toast.ts (createToast() plugin + useToast())
+└── directives/    focus.ts (v-focus)
 ```
 
 The frontend mirrors the backend: it is organized **by feature** too.

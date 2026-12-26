@@ -39,7 +39,9 @@ const { pageCount, hasPrevious, hasNext, firstItem, lastItem } = usePagination({
     </p>
 
     <nav v-if="pageCount > 1" class="buttons" aria-label="Pages">
-      <button type="button" :disabled="!hasPrevious" @click="emit('change', page - 1)">Previous</button>
+      <button type="button" :disabled="!hasPrevious" @click="emit('change', page - 1)">
+        Previous
+      </button>
       <span>Page {{ page }} of {{ pageCount }}</span>
       <button type="button" :disabled="!hasNext" @click="emit('change', page + 1)">Next</button>
     </nav>

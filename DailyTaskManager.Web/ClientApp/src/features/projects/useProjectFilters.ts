@@ -22,7 +22,10 @@ export function useProjectFilters() {
   const filters = computed(() => parseProjectFilters(route.query))
 
   /** Change some filters = go to the same page with a new query string. */
-  function updateFilters(changes: Partial<ProjectFilters>, options: { replace?: boolean } = {}): void {
+  function updateFilters(
+    changes: Partial<ProjectFilters>,
+    options: { replace?: boolean } = {},
+  ): void {
     const query = toProjectQuery({ ...filters.value, ...changes })
     // push: a new history entry (Back returns to the previous list); replace: overwrite the current one.
     void (options.replace ? router.replace({ query }) : router.push({ query }))
