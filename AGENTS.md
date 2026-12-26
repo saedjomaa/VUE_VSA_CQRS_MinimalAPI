@@ -27,7 +27,7 @@ and [PLAN.md](PLAN.md).
   (it belongs to the Vue app); every other unknown address falls back to `index.html`.
 - **API calls (Vue):** only through the axios instance in `src/api/http.ts`, via a typed module
   `src/api/<feature>.ts` (hand-written interfaces matching the C# records). Components never call axios or
-  `fetch` directly (exception: the SSE stream, phase 47) and check `ApiError.code`, never error texts.
+  `fetch` directly (the SSE stream too: `http` with axios' fetch adapter) and check `ApiError.code`, never error texts.
   Use `useApi()` for loading/error state. Its `data` is a `shallowRef`: replace the whole value, never change it from
   the inside (`data.value.items.push(...)` would not update the screen).
 - **Sessions:** the access token lives only in the Pinia `auth` store (memory); never put a token in
@@ -113,6 +113,9 @@ and [PLAN.md](PLAN.md).
 - **Files:** read and write uploaded files only through `IFileStorage` (`Infrastructure/Storage`), using the
   entity's `StoredFileName`; never build a path from a user's file name. Commands carry a `Stream`, not `IFormFile`.
   Any handler that deletes attachments or rows owning them (task, project) must also delete their files, after the commit.
+- **Live connection:** only one per tab, opened by `useNotifications()` in `App.vue`; never open a second stream. A
+  composable that opens something itself (connection, timer, listener) also closes it in `onUnmounted`.
+- **Long-running responses** on the server must also end on `IHostApplicationLifetime.ApplicationStopping`.
 - **Notifications:** publish with `NotificationHub.Publish(ownerId, new Notification(...))` only after the save
   succeeded, to the data owner only; event names come from `NotificationTypes` (never change a published name).
 - **Caching:** only through `HybridCache`, and only where the user chose it (today: `GetDashboardStats`, 30 s).

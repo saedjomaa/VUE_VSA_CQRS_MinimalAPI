@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/stores/auth'
 import BaseModal from '@/components/BaseModal.vue'
 import ToastContainer from '@/components/ToastContainer.vue'
+import { useNotifications } from '@/features/notifications/useNotifications'
 import { useToast } from '@/plugins/toast'
 
 const auth = useAuthStore()
@@ -12,6 +13,9 @@ const toast = useToast()
 const { user, isAuthenticated, isAdmin } = storeToRefs(auth)
 const route = useRoute()
 const router = useRouter()
+
+// Live notifications as toasts, on every page. App.vue is always on screen, so the connection stays open.
+useNotifications()
 
 // "Log out" first asks for confirmation in a modal.
 const isLogoutOpen = ref(false)

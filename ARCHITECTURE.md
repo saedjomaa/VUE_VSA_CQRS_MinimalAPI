@@ -258,19 +258,21 @@ Style (same as the Carter template):
   `ResetAccessFailedCountAsync`) → 204, also when the user wasn't locked; unknown id → 404.
 - The SSE stream uses the normal `Authorization: Bearer` header: the Vue client reads it with `fetch` (not
   `EventSource`, which cannot send headers), so the token never appears in a URL.
+- All tabs share one refresh cookie, and each refresh token works once. The auth store refreshes inside
+  `navigator.locks.request('refresh-session', ...)`: one tab at a time, so tabs that reconnect together stay logged in.
 
 ## Frontend (ClientApp)
 
 ```
 ClientApp/src/
 ├── api/           typed API client (axios): http.ts, apiError.ts, types.ts, one module per feature (auth.ts, projects.ts, ...)
-├── composables/   useApi (data = shallowRef), usePagination, useDebounce (done), useEventSource
+├── composables/   useApi (data = shallowRef), usePagination, useDebounce, useEventSource (done)
 ├── stores/        Pinia setup stores: auth (done: user + in-memory access token), projects, ui
 ├── router/        index.ts (routes, RouteMeta, beforeEach guard), redirect.ts (safeRedirect)
 ├── components/    base components: BaseCard, BaseAlert, BaseModal, BasePager, ToastContainer, DataTable (done; generic, types in dataTableColumn.ts), ...; PagePlaceholder (temporary)
 │   └── inputs/    BaseInput, BaseTextarea, BaseSelect, BaseFileInput; BaseField (their shared frame), fieldProps.ts (shared props)
 ├── features/      <feature>/<Name>Page.vue + its components: auth, dashboard, projects, tasks, tags, comments, attachments, admin, errors
-├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days), files.ts (formatSize, saveFile)
+├── utils/         dates.ts (formatDate and formatDateTime for moments; formatDay for calendar days), files.ts (formatSize, saveFile), serverSentEvents.ts (readServerSentEvents)
 ├── plugins/       toast.ts (done: createToast() plugin + useToast())
 └── directives/    focus.ts (v-focus, done), v-click-outside
 ```
@@ -317,6 +319,18 @@ DashboardPage ── title, shown at once
 - One call, `GET /api/dashboard/stats`, brings all the numbers. They can be 30 seconds old (server cache), so the page
   shows `generatedAtUtc`. Opening the page again loads them again.
 - Suspense only knows "waiting" and "ready", not "failed": the error is handled inside `DashboardStats`.
+
+### Live notifications
+```
+App.vue ── useNotifications()                     toast for task-created, task-status-changed, comment-added
+             └─ useEventSource(openStream, ...)   connect while logged in · reconnect · close on log out / unmount
+                  ├─ notificationsApi.openStream  GET /api/notifications/stream through http (axios, fetch adapter)
+                  └─ readServerSentEvents         bytes → events (async generator)
+```
+- Reconnect after 1, 2, 4 … 30 seconds. No event for 60 seconds (heartbeat = 25 s) also counts as a lost connection.
+- Every tab of the user gets the toast, also the tab that made the change. Messages sent while disconnected are lost.
+- Each tab keeps one connection open. Over HTTP/1.1 (development) a browser allows 6 per site, for all tabs together;
+  with HTTPS + HTTP/2 this limit is gone.
 
 ### Files: upload and download
 - Upload: `BaseFileInput` gives a `File`; `attachmentsApi.upload` puts it in a `FormData` (field `file`) and reports
@@ -365,7 +379,7 @@ page/component ──► useApi(projectsApi.get) ──► projectsApi.get(id) �
   **after** `SaveChangesAsync`; the hub writes to a bounded `Channel` (100, drop oldest) of each open connection of
   that user only. Events: `connected`, `heartbeat` (25 s), `task-created`, `task-status-changed`, `comment-added`;
   data = `Notification` (type, projectId, taskId, taskTitle, message, occurredAtUtc). Auth = normal bearer header
-  (client uses `fetch`). Limits: in memory on one server (several servers would need e.g. Redis pub/sub), nothing is
+  (client uses `fetch`). The stream also ends on `ApplicationStopping`, so the server stops at once. Limits: in memory on one server (several servers would need e.g. Redis pub/sub), nothing is
   stored for users who aren't connected.
 - **Caching:** `HybridCache` (`AddHybridCache()` in `Program.cs`, in-memory). Used only by `GetDashboardStats`:
   key `dashboard-stats:{userId}` (one entry per user), 30 seconds, no invalidation — the dashboard may be up to

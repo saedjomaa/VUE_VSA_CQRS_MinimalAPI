@@ -226,8 +226,14 @@ Shared inside the feature: `TaskRules`, `TaskErrors`. Decided by the user: **enu
   number cards, tasks by status, open tasks by priority (both with `BarList`, plain CSS bars, no chart library) and the
   progress of each active project. An error shows in a `BaseAlert`: `useApi` never throws, so Suspense never fails.
   New `api/dashboard.ts`. No backend change.
-- [ ] **47.** Live notifications with `useEventSource` + lifecycle hooks. *(Decided in phase 28: read the stream with
-  `fetch` + the bearer header, parse the `event:`/`data:` blocks and reconnect ourselves; no `EventSource`.)*
+- [x] **47.** Live notifications with `useEventSource` + lifecycle hooks. Each one is a toast (chosen: toast only, no
+  bell or list; open pages do not reload by themselves; `effectScope` skipped).
+  `api/notifications.ts` opens the stream through `http` (axios `adapter: 'fetch'`, `responseType: 'stream'`: bearer
+  header and 401 → refresh for free), `utils/serverSentEvents.ts` reads the events (async generator),
+  `composables/useEventSource.ts` connects while logged in, reconnects (1 s … 30 s, or after 60 s of silence) and closes
+  in `onUnmounted`; `features/notifications/useNotifications.ts` is used once, in `App.vue`.
+  Two problems of an always-open connection solved: the stream now ends when the server stops (Ctrl+C took 30 s), and
+  the tabs refresh the session one at a time (`navigator.locks` in the auth store).
 - [ ] **48.** `ErrorBoundary` (`onErrorCaptured`), `provide/inject` theme, `useTemplateRef`/`defineExpose`, 404 page.
 - [ ] **48a.** Admin page (users list + unlock button): route with `meta: { role: 'Admin' }` checked by the router guard, admin link shown only to admins, "forbidden" page for 403.
 
@@ -245,7 +251,7 @@ you decide: apply it or skip it.
 |---|---|
 | Vue 3.5 | reactive props destructure (37) ✗ skipped, ~~`useId()` (37)~~ ✅ applied, ~~`onWatcherCleanup()` (40b)~~ ✅ applied, ~~`<Teleport defer>` (38)~~ ✅ applied |
 | Advanced components | ~~generic `DataTable<T>` + `defineSlots` (40a)~~ ✅ applied, `defineOptions` + `useAttrs` (37) ✗ skipped, `v-once` (37) ✗ skipped |
-| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, ~~`shallowRef` (32)~~ ✅ applied, `effectScope` (47), ~~`nextTick` (38)~~ ✅ applied |
+| Reactivity | `toRefs` (33), `customRef` (40) ✗ skipped, ~~`shallowRef` (32)~~ ✅ applied, `effectScope` (47) ✗ skipped, ~~`nextTick` (38)~~ ✅ applied |
 | CSS | scoped CSS (37) ✅ already used in every component since phase 34, CSS Modules (39) ✗ skipped, ~~`v-bind()` in CSS (41)~~ ✅ applied |
 | Router | ~~`onBeforeRouteLeave` (44a)~~ ✅ applied |
 | .NET | ~~health checks (9)~~ ✅ applied, ~~rate limiting on login (15)~~ ✅ applied, ~~HybridCache (27)~~ ✅ applied (30 s, no invalidation) |

@@ -59,10 +59,18 @@ export const useAuthStore = defineStore('auth', () => {
   // each refresh token works only once, so the 2nd and 3rd would fail. The running refresh is kept here.
   let refreshInProgress: Promise<boolean> | null = null
 
+  /**
+   * The browser's TABS share one cookie too. After a server restart they all reconnect at the same moment, and the
+   * slower tab would be logged out. navigator.locks lets only one tab refresh at a time; the next one waits and then
+   * sends the new cookie. (Like a named Mutex in C#, but between tabs.)
+   */
+  async function refreshInTurn(): Promise<LoginResult> {
+    return navigator.locks.request('refresh-session', () => authApi.refresh())
+  }
+
   /** Gets a new access token with the refresh cookie. True = renewed, false = the user must log in again. */
   function refreshSession(): Promise<boolean> {
-    refreshInProgress ??= authApi
-      .refresh()
+    refreshInProgress ??= refreshInTurn()
       .then((result) => {
         applySession(result)
         return true

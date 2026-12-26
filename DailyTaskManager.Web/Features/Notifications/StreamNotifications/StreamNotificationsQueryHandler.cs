@@ -9,12 +9,13 @@ namespace DailyTaskManager.Web.Features.Notifications.StreamNotifications;
 
 /// <summary>
 /// Returns the caller's live event stream. Nothing runs yet when Handle returns: the stream is an async
-/// iterator that starts when the endpoint begins sending, and ends when the client disconnects.
+/// iterator that starts when the endpoint begins sending, and ends when the client disconnects or the server stops.
 /// </summary>
 public sealed class StreamNotificationsQueryHandler(
     NotificationHub hub,
     ICurrentUser currentUser,
-    TimeProvider timeProvider) : IQueryHandler<StreamNotificationsQuery, IAsyncEnumerable<SseItem<object>>>
+    TimeProvider timeProvider,
+    IHostApplicationLifetime lifetime) : IQueryHandler<StreamNotificationsQuery, IAsyncEnumerable<SseItem<object>>>
 {
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(25);
 
@@ -46,7 +47,8 @@ public sealed class StreamNotificationsQueryHandler(
         {
             // Wait for a notification, but at most HeartbeatInterval.
             bool hasNotification;
-            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken, lifetime.ApplicationStopping))
             {
                 timeout.CancelAfter(HeartbeatInterval);
                 try
@@ -57,9 +59,19 @@ public sealed class StreamNotificationsQueryHandler(
                         yield break;   // the hub closed the channel
                     }
                 }
-                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                catch (OperationCanceledException)
                 {
-                    hasNotification = false;   // only the 25-second timeout fired, the client is still there
+                    // The wait was cancelled. That is normal here, and there are three possible reasons:
+                    // 1. The client left (page refreshed, tab closed, logged out): end the stream.
+                    // 2. The server is stopping (Ctrl+C, new deployment): end the stream too, otherwise the server
+                    //    would wait 30 seconds for this "unfinished" request. The Vue client connects again by itself.
+                    if (cancellationToken.IsCancellationRequested || lifetime.ApplicationStopping.IsCancellationRequested)
+                    {
+                        yield break;
+                    }
+
+                    // 3. Only the 25-second timeout fired: the client is still there, send a heartbeat.
+                    hasNotification = false;
                 }
             }
 
